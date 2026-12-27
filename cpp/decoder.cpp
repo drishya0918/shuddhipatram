@@ -55,12 +55,12 @@ ll cellCost(const vector<Look>& L, const Cell& c, ll v) {
   return (ll)llround(c.w * (double)s);
 }
 // Every value that read r could be a slip of, for at most `limit`. src[i] = which read digit value digit i was read as (-1: dropped).
-void slips(const Look& L, const string& r, const vector<int>& src, size_t i, ll cost, ll limit, ll v, set<ll>& out) {
-  if (cost > limit || v > MAXV) return;
+void slips(const Look& L, const string& r, const vector<int>& src, size_t i, ll cost, ll limit, ll v, set<ll>& out, int left = 3) {   // at most 3 wrong digits
+  if (cost > limit || v > MAXV || left < 0) return;
   if (i == src.size()) { out.insert(v); return; }
   for (int d = 0; d < 10; d++) {
     if (i == 0 && d == 0 && src.size() > 1) continue;
-    slips(L, r, src, i + 1, cost + (src[i] < 0 ? 0 : L.mix[d][r[src[i]] - '0']), limit, v * 10 + d, out);
+    slips(L, r, src, i + 1, cost + (src[i] < 0 ? 0 : L.mix[d][r[src[i]] - '0']), limit, v * 10 + d, out, left - (src[i] >= 0 && d != r[src[i]] - '0'));
   }
 }
 void candidates(const vector<Look>& L, Cell& c, double rho, ll reach) {
@@ -96,19 +96,22 @@ struct Solver {
 
   Solver(const vector<Eq>& e, const vector<vector<int>>& o, ll lam) : eqs(e), of(o), n(o.size()), lambda(lam) {}
 
-  Range implied(const Eq& e, int slot, const vector<ll>& t) const {      // values of one cell that make the equation hold
+  static ll sum(const Eq& e, const vector<ll>& t) { ll s = e.add; for (size_t i = 0; i < e.cell.size(); i++) s += e.coef[i] * t[e.cell[i]]; return s; }
+  // Values of one cell that make the equation hold. `known`: the equation's current sum, if the caller already has it.
+  Range implied(const Eq& e, int slot, const vector<ll>& t, const ll* known = nullptr) const {
     Range r;
     if (e.kind == 0) {
-      ll rest = e.add; for (size_t i = 0; i < e.cell.size(); i++) if ((int)i != slot) rest += e.coef[i] * t[e.cell[i]];
-      ll a = e.coef[slot]; r = a > 0 ? Range{ceildiv(-rest - e.tol, a), floordiv(-rest + e.tol, a)} : Range{ceildiv(rest - e.tol, -a), floordiv(rest + e.tol, -a)};
+      ll a = e.coef[slot], rest = (known ? *known : sum(e, t)) - a * t[e.cell[slot]]; r = a > 0 ? Range{ceildiv(-rest - e.tol, a), floordiv(-rest + e.tol, a)} : Range{ceildiv(rest - e.tol, -a), floordiv(rest + e.tol, -a)};
     } else if (slot == 2) { ll q = t[e.cell[0]] * t[e.cell[1]]; r = Range{ceildiv(q - e.tol, e.scale), floordiv(q + e.tol, e.scale)}; }
     else { ll o = t[e.cell[1 - slot]], q = e.scale * t[e.cell[2]]; if (o == 0) r = llabs(q) <= e.tol ? Range{0, MAXV} : Range{1, 0}; else r = Range{ceildiv(q - e.tol, o), floordiv(q + e.tol, o)}; }
     r.lo = max(r.lo, (ll)0); r.hi = min(r.hi, MAXV); return r;
   }
   // Cheapest single change that makes e hold now that cell number `slot` has moved. With `rank`, only cells ranked after `after` count.
   ll partner(const Eq& e, const Node& a, int slot, int after, const vector<int>* rank) const {
-    if (holds(e, a.t)) return 0; ll p = INF;
-    for (size_t i = 0; i < e.cell.size(); i++) if ((int)i != slot && !a.st[e.cell[i]] && (!rank || (*rank)[e.cell[i]] > after)) p = min(p, priceIn(x[e.cell[i]], implied(e, i, a.t)));
+    ll s = e.kind ? 0 : sum(e, a.t); const ll* at = e.kind ? nullptr : &s;
+    if (e.kind ? holds(e, a.t) : llabs(s) <= e.tol) return 0;
+    ll p = INF;
+    for (size_t i = 0; i < e.cell.size(); i++) if ((int)i != slot && !a.st[e.cell[i]] && (!rank || (*rank)[e.cell[i]] > after)) p = min(p, priceIn(x[e.cell[i]], implied(e, i, a.t, at)));
     return p;
   }
   bool holds(const Eq& e, const vector<ll>& t) const {
@@ -338,27 +341,44 @@ int main() {
       ll top = s.best; Node topNode = s.bestNode; bool any = s.found;       // several separate starts: one start can get stuck
       for (int r = 1; r <= 6; r++) {
         s.best = INF; s.found = false; s.wander(200000, 88172645463325252ULL * r); if (!s.found) continue;
-        s.polish(root, 150, 1500, 88172645463325252ULL + r); if (s.best < top) { top = s.best; topNode = s.bestNode; any = true; } }
-      s.best = top; s.bestNode = topNode; s.found = any; if (any) s.polish(root, 150, 6000, 362436069ULL); }
+        s.polish(root, 150, max(50L, steps / 133), 88172645463325252ULL + r); if (s.best < top) { top = s.best; topNode = s.bestNode; any = true; } }
+      s.best = top; s.bestNode = topNode; s.found = any; if (any) s.polish(root, 150, max(200L, steps / 33), 362436069ULL); }
     s.cut = false; s.steps = 0;
     if (!s.found) s.beam(root, 40);
     if (!s.found) s.beam(root, 40, true);
     s.maxSteps = steps; ll proven = s.climb(root, low, UNIT, INF); long used = s.steps; bool sure = proven >= s.best && !s.gaveUp;
     if (!s.found) { cout << "none" << (s.gaveUp ? " gave-up" : "") << (s.cut ? " cut" : "") << "\n"; continue; }
-    vector<ll> p(n), t = s.bestNode.t;                          // a wild cell is a paper mistake only if that is cheaper than "misread beyond recognition"
-    for (int k = 0; k < n; k++) p[k] = s.isWild(k, t[k]) && cells[k].junk - cells[k].byCost[0].c > lambda ? s.x[k].base : t[k];
+    // What is printed, given what should be there: a wild cell is a paper mistake unless "misread beyond recognition" is cheaper.
+    auto printedIn = [&](const Solver& z, int k, ll v) -> ll {
+      const Cell& c = cells[k]; if (z.x[k].free || !z.isWild(k, v)) return z.x[k].free && k == z.banned && v == z.bannedValue ? (v ? v - 1 : 1) : v;
+      ll zero = 0; for (auto& q : c.byCost) if (q.v == z.x[k].base) zero = q.c;
+      return c.junk - zero > lambda || (k == z.banned && v == z.bannedValue) ? z.x[k].base : v; };
+    vector<ll> p(n), t = s.bestNode.t; for (int k = 0; k < n; k++) p[k] = printedIn(s, k, t[k]);
+    // The runner-up behind a margin, as a list of cells that differ, so that a checker can price it independently.
+    ostringstream alt; auto runnerUp = [&](const Solver& z, int k, bool sameTrue) {
+      if (!z.found) { alt << " -1"; return; } vector<ll> q(n); int m = 0;
+      for (int i = 0; i < n; i++) { q[i] = i == k && sameTrue ? z.bestNode.t[i] : printedIn(z, i, z.bestNode.t[i]); m += q[i] != p[i] || z.bestNode.t[i] != t[i]; }
+      alt << ' ' << m; for (int i = 0; i < n; i++) if (q[i] != p[i] || z.bestNode.t[i] != t[i]) alt << ' ' << i << ' ' << q[i] << ' ' << z.bestNode.t[i]; };
     ostringstream mg; int unproven = 0;
     for (int k = 0; k < n; k++) {
-      if (!marginSteps || p[k] < 0) { mg << " 0"; continue; }
-      if (!sure) { mg << " 0"; unproven++; continue; }           // the answer itself is not proven best, so no number on the page is called safe
+      if (!marginSteps || p[k] < 0) { mg << " 0"; alt << " -1"; continue; }
+      if (!sure) { mg << " 0"; alt << " -1"; unproven++; continue; }           // the answer itself is not proven best, so no number on the page is called safe
       const Cell& c = cells[k]; int at = -1; for (size_t i = 0; i < c.byCost.size(); i++) if (c.byCost[i].v == p[k]) at = i;
       Solver m(eqs, of, lambda); m.x = s.x; m.x[k] = plain(c, lambda, at); m.banned = k; m.bannedValue = p[k]; m.maxSteps = marginSteps; Node r = root; start(m.x[k], k, r);
       ll first = c.byCost.empty() ? c.junk : c.byCost[0].c, now = m.x[k].free ? c.junk : c.byCost[at == 0 ? 1 : 0].c;
       r.cost = now - first; m.bannedExtra = max((ll)0, lambda - m.x[k].wild); ll sureTo = m.climb(r, min(proven, s.best), UNIT, s.best + cap);
       unproven += sureTo < min(m.best, s.best + cap) || m.gaveUp; used += m.steps; ll d = m.gaveUp ? 0 : max((ll)0, min(cap, sureTo - s.best));   // never claims more safety than was proven
-      mg << ' ' << d / 1e6;
+      mg << ' ' << d / 1e6; runnerUp(m, k, false);
+    }
+    const ll fcap = min(cap, 4 * UNIT);                        // counting stops at 4: far above any cutoff we use, and quick to compute
+    // Flag margin: how much worse is the best story in which THIS cell is not a paper mistake? Low means another cell may be to blame.
+    for (int k = 0; k < n; k++) {
+      if (!marginSteps || !sure || p[k] == t[k]) { mg << " 0"; alt << " -1"; continue; }
+      Cell c = cells[k]; c.byCost.clear(); candidates(L, c, rho, lambda + fcap); Solver m(eqs, of, lambda); m.x = s.x; m.x[k] = plain(c, lambda + fcap); m.maxSteps = marginSteps; m.best = s.best + fcap;
+      Node r = root; start(m.x[k], k, r); ll sureTo = m.climb(r, min(proven, s.best), UNIT, s.best + fcap); used += m.steps;
+      unproven += sureTo < min(m.best, s.best + fcap) || m.gaveUp; ll d = m.gaveUp ? 0 : max((ll)0, min(fcap, sureTo - s.best)); mg << ' ' << d / 1e6; runnerUp(m, k, true);
     }
     cout << (zero + s.best) / 1e6 << ' ' << sure << ' ' << unproven << ' ' << used;
-    for (ll v : p) cout << ' ' << v; for (ll v : t) cout << ' ' << v; cout << mg.str() << "\n";
+    for (ll v : p) cout << ' ' << v; for (ll v : t) cout << ' ' << v; cout << mg.str() << alt.str() << "\n";
   }
 }

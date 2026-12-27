@@ -73,9 +73,13 @@ def main():
     import torch
     gpus = [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())]; print(gpus, "torch", torch.__version__, flush=True)
     assert len(gpus) >= 2, "choose the accelerator GPU T4 x2"
-    from huggingface_hub import snapshot_download
-    from kaggle_secrets import UserSecretsClient
-    snapshot_download(REPO, revision=manifest["settings"][0]["revision"], local_dir=WEIGHTS, token=UserSecretsClient().get_secret("HF_TOKEN"))
+    global WEIGHTS
+    stored = [p.parent for p in Path("/kaggle/input").rglob("config.json") if "patram15" in p.read_text(errors="ignore")]
+    if stored: WEIGHTS = str(stored[0]); print("using the stored model", WEIGHTS, flush=True)     # from the shuddhi-weights notebook: no token needed
+    else:
+        from huggingface_hub import snapshot_download
+        from kaggle_secrets import UserSecretsClient
+        snapshot_download(REPO, revision=manifest["settings"][0]["revision"], local_dir=WEIGHTS, token=UserSecretsClient().get_secret("HF_TOKEN"))
     state = {}; load = make_loader(state)
     if manifest.get("control"):                                   # the model's own sample page, with a published answer
         ask = load(manifest["settings"][0])

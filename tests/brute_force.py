@@ -89,14 +89,18 @@ def solve(c, cap=15.):
                 left = min(line[0][a] + line[1][s - a] for a in range(s + 1)) + g[6][s]; tax = [x for x in range(top + 1) if abs(9 * s - 100 * x) <= 50]
                 out = min([out] + [left + g[7][x] + g[8][y] + g[9][s + x + y] + g[10][s + x + y] for x in tax for y in tax if s + x + y <= top])
             return out
-    b = best(g); return b, lambda k, f: min(cap, best(g[:k] + [ban(k, f)] + g[k + 1:]) - b)
+    b = best(g)
+
+    def price(story):                                          # cost of a full story {cell: (printed, expected)}
+        return sum(C[k][p] + lam * (p != t) for k, (p, t) in enumerate(story) if p >= 0)
+    return b, lambda k, f: min(cap, best(g[:k] + [ban(k, f)] + g[k + 1:]) - b), lambda k: min(cap, best(g[:k] + [C[k]] + g[k + 1:]) - b), price
 
 
 def check(seed):
     c = case(seed)
     try: d = decode([(c["looks"], c["cells"], c["equations"])], workers=1, lam=c["lam"], rho=c["rho"], max_value=c["top"], cap=15., steps=5_000_000, margin_steps=1_000_000)[0]
     except RuntimeError as e: return seed, c["kind"], [str(e)[:80]]
-    b, margin = solve(c)
+    b, margin, innocent, price = solve(c)
     bad = [] if abs(d.cost - b) < 1e-3 else [("WRONG" if d.proven else "unproven") + f" cost {d.cost} should be {b:.6f}"]
     if not bad:
         for k, p in enumerate(d.printed):
@@ -104,6 +108,17 @@ def check(seed):
             m = margin(k, p)                                   # a margin above the truth claims safety that is not there: never allowed
             if d.margin[k] > m + 1e-3: bad.append(f"WRONG cell {k} margin {d.margin[k]} is above {m:.6f}")
             elif d.margin[k] < m - 1e-3: bad.append(("unproven" if d.unproven_margins else "WRONG") + f" cell {k} margin {d.margin[k]} is below {m:.6f}")
+    if not bad:                                                # flag margins, and the price of every runner-up shown as evidence
+        for k in d.paper_mistakes:
+            m = min(4., innocent(k))
+            if d.flag_margin[k] > m + 1e-3: bad.append(f"WRONG flag {k} margin {d.flag_margin[k]} is above {m:.6f}")
+            elif d.flag_margin[k] < m - 1e-3: bad.append(("unproven" if d.unproven_margins else "WRONG") + f" flag {k} margin {d.flag_margin[k]} is below {m:.6f}")
+        story = list(zip(d.printed, d.expected))
+        for name, ups, margins, top in (("runner-up", d.runner_up, d.margin, 15), ("flag runner-up", d.flag_runner_up, d.flag_margin, 4)):
+            for k, up in enumerate(ups):
+                if up is None: continue
+                gap = price([up.get(i, x) for i, x in enumerate(story)]) - b
+                if gap < margins[k] - 1e-3 or (not d.unproven_margins and margins[k] < top and abs(gap - margins[k]) > 1e-3): bad.append(f"WRONG {name} of {k} costs {gap:.6f}, margin {margins[k]}")
     return seed, c["kind"], bad
 
 

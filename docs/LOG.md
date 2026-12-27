@@ -37,3 +37,21 @@ All numbers here come from tiny made-up documents or the prototype's stand-in re
 - **What got worse than the prototype:** numbers right is slightly lower, false "paper is wrong" flags rose from 17 to 29, and re-reads rose from 1.27 to 1.49 per cell. Flags need the two-blind-reads rule of Phase 4.
 - **Bugs brute force caught:** rounded tax with a blank cell was called impossible; an unreadable cell hid a cheaper explanation; a product with both factors wrong claimed too much safety. All fixed.
 - **Rule kept in code:** if the best answer on a page is not proven, every number on that page gets a safety margin of 0.
+
+### Phase 0, continued: first real Patram answers (Kaggle, 2x T4)
+
+- Patram read its own sample bill correctly. On 5 of our pages (338 numbers) it misread 1 in fp16 and 0 in bf16. Five pages are too few to quote as a result.
+- **Precision used from here on: fp16**, about 1.7 times faster than bf16 on these cards. Every report must say so.
+- **The first dev pages are too easy for Gate 0**, which needs 100 wrong reads. As PLAN.md says, harder scans were made: `data/phase0_poor`, six levels of lost detail. The easy dev set was not run in full.
+- Kaggle's queue can take hours. The first run also had no internet, probably because the phone number was not verified.
+
+### Phases 3 and 4, built before Gate 0 with the user's agreement
+
+All numbers here are from practice pages with made-up slips. **None are Patram results.**
+
+- **Phase 3 exit test passed:** 99.99% of proposed equations are real over 360 noisy pages (goal 95%). With 10% of numbers misread it still finds 86% of the equations in plain tables, 95% in census-style tables and 97% in bills. The finder and the practice pages have the same author, so expect less on real documents.
+- **Phase 4 exit test passed:** all genuine proof files accepted, 100 of 100 tampered ones rejected. The checker is under 100 lines and imports nothing from `src/`. It cannot show that no better explanation exists.
+- **New: flag margin.** A "paper is wrong" verdict now needs evidence that this cell, not a neighbour, is at fault, plus two different blind looks that agree. On 60 simulated pages: 22 flags, 0 false, 8 of 30 planted mistakes not flagged.
+- **Known hole, seen in simulation:** two misreads in one line that cancel out were accepted.
+- **Margins now stop at 6**, because larger ones took minutes to prove and the cutoff is about 3. `margin_cut` and `flag_cut` are working values, to be chosen on dev.
+- **Not built yet:** finding cell boxes on real scans. Crops use known boxes on synthetic pages only.

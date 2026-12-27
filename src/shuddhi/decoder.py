@@ -31,6 +31,9 @@ def product(a, b, c, scale=1):
 class Decoded:
     printed: list; expected: list; margin: list; cost: float
     proven: bool; unproven_margins: int; steps: int
+    flag_margin: list            # for a paper mistake: how much worse is the best story in which this cell is innocent? (stops at 4)
+    runner_up: list              # per cell: that second-best story as {cell: (printed, expected)}, or None if none is within `cap`
+    flag_runner_up: list
 
     @property
     def paper_mistakes(self): return [k for k, (p, t) in enumerate(zip(self.printed, self.expected)) if p != t]
@@ -47,9 +50,11 @@ def encode(looks, cells, equations, lam=9., rho=.3, cap=9., max_value=9_999_999,
 def decode(pages, workers=None, binary=None, **options):
     """pages: list of (looks, cells, equations). Same answer on every machine, whatever `workers` is."""
     def one(page):
-        n = len(page[1]); r = subprocess.run([str(binary or BINARY)], input="1\n" + encode(*page, **options) + "\n", capture_output=True, text=True)
+        n = len(page[1]); r = subprocess.run([str(binary or BINARY)], input="1\n" + encode(*page, **options) + "\n", capture_output=True, text=True, timeout=600)
         a = r.stdout.split()
-        if r.returncode or len(a) != 4 + 3 * n: raise RuntimeError(f"decoder failed: {r.stdout[:200]} {r.stderr[:200]}")
-        v = [int(x) for x in a[4:4 + 2 * n]]
-        return Decoded(v[:n], v[n:], [float(x) for x in a[4 + 2 * n:]], float(a[0]), a[1] == "1", int(a[2]), int(a[3]))
+        if r.returncode or len(a) < 4 + 6 * n: raise RuntimeError(f"decoder failed: {r.stdout[:200]} {r.stderr[:200]}")
+        v = [int(x) for x in a[4:4 + 2 * n]]; m = [float(x) for x in a[4 + 2 * n:4 + 4 * n]]; rest = iter(int(x) for x in a[4 + 4 * n:]); alt = []
+        for _ in range(2 * n):
+            q = next(rest); alt.append(None if q < 0 else {next(rest): (next(rest), next(rest)) for _ in range(q)})
+        return Decoded(v[:n], v[n:], m[:n], float(a[0]), a[1] == "1", int(a[2]), int(a[3]), m[n:], alt[:n], alt[n:])
     with ThreadPoolExecutor(workers or max(1, (os.cpu_count() or 2) // 2)) as ex: return list(ex.map(one, pages))
