@@ -1,0 +1,12 @@
+.venv/
+.env
+*.token
+__pycache__/
+*.pyc
+.pytest_cache/
+*.exe
+decoder
+sealed/
+third_party/
+data/real/
+out/

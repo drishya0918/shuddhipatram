@@ -1,0 +1,5 @@
+{
+  "provisional": true,
+  "note": "Written before the gated example files could be read. Replace with the model card's own prompts, set provisional to false, and log it. Any run made with provisional prompts says so in its report.",
+  "page_parse": "Convert this page to HTML. Put the table in a <table> element, one <tr> per printed row and one <td> per printed cell. Copy every number exactly as it is printed, even if a total looks wrong. Do not calculate or correct anything. If a cell cannot be read, write [illegible] in that cell."
+}

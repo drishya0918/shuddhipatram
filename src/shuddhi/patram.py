@@ -1,0 +1,79 @@
+"""The only place that talks to Patram.
+In: image bytes + prompt. Out: a dict with the text, token log-probabilities (or None) and timing.
+Every answer is saved on disk, keyed by image hash + prompt + settings, so results can be re-run without a GPU."""
+import base64, hashlib, json, math, os, tempfile, time
+from pathlib import Path
+import requests
+
+REVISION = "02bef1fe7f87ee19288aacca852a7314567e3d96"  # Hugging Face commit of bharatgenai/Patram1.5-7B
+
+
+class CacheMiss(RuntimeError):
+    pass
+
+
+class Patram:
+    def __init__(self, url=None, cache="cache/patram", model="patram", revision=REVISION,
+                 max_tokens=8192, offline=False, timeout=600, retries=3):
+        self.url = (url or os.environ.get("PATRAM_URL", "http://localhost:8000")).rstrip("/")
+        self.cache, self.offline, self.timeout, self.retries = Path(cache), offline, timeout, retries
+        self.settings = dict(model=model, revision=revision, max_tokens=max_tokens,
+                             temperature=0, seed=0, logprobs=True, top_logprobs=5)
+
+    def key(self, image: bytes, prompt: str) -> str:
+        parts = [hashlib.sha256(image).hexdigest(), prompt, self.settings]
+        return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
+
+    def read(self, image: bytes, prompt: str) -> dict:
+        key = self.key(image, prompt)
+        path = self.cache / key[:2] / f"{key}.json"
+        if path.exists():
+            return json.loads(path.read_text(encoding="utf-8"))
+        if self.offline:
+            raise CacheMiss(key)
+        answer = self._call(image, prompt)
+        answer.update(key=key, image_sha256=hashlib.sha256(image).hexdigest(), prompt=prompt, settings=self.settings)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".tmp")  # write then rename: no half-written answers
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(answer, f, ensure_ascii=False)
+        os.replace(tmp, path)
+        return answer
+
+    def _call(self, image, prompt):
+        mime = "image/png" if image[:4] == b"\x89PNG" else "image/jpeg"
+        uri = f"data:{mime};base64,{base64.b64encode(image).decode()}"
+        body = {k: v for k, v in self.settings.items() if k != "revision"}
+        body["messages"] = [{"role": "user", "content": [
+            {"type": "image_url", "image_url": {"url": uri}}, {"type": "text", "text": prompt}]}]
+        token = os.environ.get("PATRAM_API_KEY")
+        headers = {"Authorization": f"Bearer {token}"} if token else {}
+        note, tries = None, 0
+        while True:
+            start = time.time()
+            try:
+                r = requests.post(f"{self.url}/v1/chat/completions", json=body, headers=headers, timeout=self.timeout)
+            except (requests.ConnectionError, requests.Timeout):
+                tries += 1
+                if tries >= self.retries:
+                    raise
+                time.sleep(2 ** tries)
+                continue
+            if r.status_code == 400 and "logprob" in r.text.lower() and "logprobs" in body:
+                note = "server refused logprobs"
+                body.pop("logprobs"); body.pop("top_logprobs")
+                continue
+            if r.status_code >= 500 and tries + 1 < self.retries:
+                tries += 1
+                time.sleep(2 ** tries)
+                continue
+            r.raise_for_status()
+            break
+        data = r.json()
+        choice = data["choices"][0]
+        lp = (choice.get("logprobs") or {}).get("content")
+        clean = lambda x: x if x is not None and math.isfinite(x) else None
+        return dict(text=choice["message"]["content"] or "", finish_reason=choice.get("finish_reason"),
+                    logprobs=[[t["token"], clean(t["logprob"])] for t in lp] if lp else None,
+                    logprobs_note=note, seconds=round(time.time() - start, 3), served_model=data.get("model"),
+                    usage=data.get("usage"))

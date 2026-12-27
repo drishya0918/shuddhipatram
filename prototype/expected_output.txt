@@ -1,0 +1,10 @@
+method                           numbers right  perfect pages  accepted  wrong among accepted
+reader once, own confidence      0.949           20/90        0.248     0.0060
+5-read vote                      0.925           12/90        0.821     0.0156
+reader once + totals repair      0.962           43/90        0.885     0.0073
+5-read vote + totals repair      0.945           37/90        0.883     0.0101
+decoder, no re-reads             0.978           55/90        0.926     0.0027
+decoder + re-reads               0.980           60/90        0.973     0.0051
+paper is wrong, no re-reads {'found': 18, 'missed': 11, 'false_alarms': 35}
+paper is wrong, with re-reads {'found': 23, 'missed': 6, 'false_alarms': 17}
+reads per cell 1.2666666666666666

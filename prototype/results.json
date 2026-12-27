@@ -1,0 +1,55 @@
+{
+ "reader once, own confidence": {
+  "right": 0.948641975308642,
+  "perfect": 20,
+  "pages": 90,
+  "accepted": 0.24765432098765433,
+  "wrong": 0.005982053838484547
+ },
+ "5-read vote": {
+  "right": 0.9246913580246914,
+  "perfect": 12,
+  "pages": 90,
+  "accepted": 0.8212345679012346,
+  "wrong": 0.015634395670475046
+ },
+ "reader once + totals repair": {
+  "right": 0.9619753086419753,
+  "perfect": 43,
+  "pages": 90,
+  "accepted": 0.885432098765432,
+  "wrong": 0.007250418293363078
+ },
+ "5-read vote + totals repair": {
+  "right": 0.9449382716049383,
+  "perfect": 37,
+  "pages": 90,
+  "accepted": 0.8832098765432099,
+  "wrong": 0.010064299692479732
+ },
+ "decoder, no re-reads": {
+  "right": 0.9782716049382716,
+  "perfect": 55,
+  "pages": 90,
+  "accepted": 0.9261728395061728,
+  "wrong": 0.002665955745134631
+ },
+ "decoder + re-reads": {
+  "right": 0.98,
+  "perfect": 60,
+  "pages": 90,
+  "accepted": 0.9730864197530864,
+  "wrong": 0.005074854097944684
+ },
+ "paper is wrong, no re-reads": {
+  "found": 18,
+  "missed": 11,
+  "false_alarms": 35
+ },
+ "paper is wrong, with re-reads": {
+  "found": 23,
+  "missed": 6,
+  "false_alarms": 17
+ },
+ "reads per cell": 1.2666666666666666
+}
