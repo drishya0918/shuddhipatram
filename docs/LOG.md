@@ -25,3 +25,15 @@
 - **How Patram was run is now part of every saved answer's key**, so answers from different setups cannot mix.
 - **Gate 0 now needs every dev page, not every page.** Missing pages in the other sets are reported but do not block it.
 - **Kaggle cannot host the live demo.** Still to be solved.
+
+### Phase 1: general decoder (`cpp/decoder.cpp`)
+
+All numbers here come from tiny made-up documents or the prototype's stand-in reads. **None are Patram results.**
+
+- **Changed method:** exact search with whole-number costs instead of random moves. Windows (32-bit g++ 6.3) and Linux (g++ in python:3.13) gave the same fingerprint on the 90 prototype pages.
+- **Exit test, part 1, brute force:** 500 tiny documents: 491 match fully, 9 ran out of steps and said so, 0 wrong. In those 9 the chosen answer has the right cost and the safety margin is reported too low, never too high.
+- **Exit test, part 2, prototype within 0.5 points on numbers right:** no re-reads 0.9746 against 0.9785; with re-reads 0.9770 against 0.9800. Reference is the prototype built with plain `-O3`. Passed.
+- **It failed first.** Earlier versions were 0.9 and then 0.7 points behind with re-reads. The gap was on 5 or 6 very badly misread pages where the search cannot finish. The decoder was improved while looking at these same 90 pages, so part 2 is not an independent test.
+- **What got worse than the prototype:** numbers right is slightly lower, false "paper is wrong" flags rose from 17 to 29, and re-reads rose from 1.27 to 1.49 per cell. Flags need the two-blind-reads rule of Phase 4.
+- **Bugs brute force caught:** rounded tax with a blank cell was called impossible; an unreadable cell hid a cheaper explanation; a product with both factors wrong claimed too much safety. All fixed.
+- **Rule kept in code:** if the best answer on a page is not proven, every number on that page gets a safety margin of 0.
