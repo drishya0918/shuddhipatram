@@ -55,3 +55,5 @@ All numbers here are from practice pages with made-up slips. **None are Patram r
 - **Known hole, seen in simulation:** two misreads in one line that cancel out were accepted.
 - **Margins now stop at 6**, because larger ones took minutes to prove and the cutoff is about 3. `margin_cut` and `flag_cut` are working values, to be chosen on dev.
 - **Not built yet:** finding cell boxes on real scans. Crops use known boxes on synthetic pages only.
+- **Re-read job ready** (`bench/synthetic_looks.py`): crops travel in one file, because uploading hundreds of small files is slow here. It will be queued only after Gate 0 passes.
+- **Kaggle gives the Hugging Face token only to runs started by the user on the website.** Runs started from the command line cannot read it (tested). So the model is to be stored once as a private notebook's output (`deploy/kaggle/store_weights.ipynb`).

@@ -2,7 +2,7 @@
 In: a private dataset with manifest.json and images named by their hash. Any image and any prompt will do.
 Out: /kaggle/working/answers/*.json, one file per answer, written as soon as it is ready, and run_info.json.
 Needs: accelerator "GPU T4 x2", internet on, and a Kaggle secret HF_TOKEN attached to this notebook."""
-import json, os, subprocess, sys, time
+import json, os, subprocess, sys, time, zipfile
 from pathlib import Path
 
 REPO = "bharatgenai/Patram1.5-7B"
@@ -12,7 +12,8 @@ STOP_AFTER = 8 * 3600                                             # finish clean
 
 def run_jobs(manifest, folder, out, load, clock=time.time, stop_after=STOP_AFTER):
     """For each way of running Patram: load it, then answer every page not answered yet. `load(settings)` returns ask()."""
-    out.mkdir(parents=True, exist_ok=True); start, info = clock(), []
+    out.mkdir(parents=True, exist_ok=True); start, info = clock(), []; packed = zipfile.ZipFile(folder / "images.bin") if (folder / "images.bin").exists() else None
+    image = lambda name: packed.read(name) if packed else (folder / name).read_bytes()
     for n, settings in enumerate(manifest["settings"]):
         todo = [j for j in manifest["jobs"] if not (out / f"{j['keys'][n]}.json").exists()]
         if not todo: continue
@@ -21,7 +22,7 @@ def run_jobs(manifest, folder, out, load, clock=time.time, stop_after=STOP_AFTER
             if clock() - start > stop_after:
                 info.append("stopped at the time limit"); return info
             try:
-                a = ask((folder / j["image"]).read_bytes(), j["prompt"], settings["max_tokens"])
+                a = ask(image(j["image"]), j["prompt"], settings["max_tokens"])
             except Exception as e:                                # one bad page must not lose the others
                 info.append(f"{j['image']} {settings['dtype']}: {type(e).__name__}: {e}"[:400]); print(info[-1], flush=True); continue
             a.update(key=j["keys"][n], image_sha256=j["image"].split(".")[0], prompt=j["prompt"], settings=settings)

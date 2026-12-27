@@ -46,13 +46,11 @@ def match(score, floor):
     return out
 
 
-def align(t, table):
-    """Pair printed cells with cells Patram returned. Returns rows of (status, digits). A lost row, a lost column or a
-    shifted row is 'structural': it is a table-layout failure and must not be counted as dozens of misread digits."""
-    P = [[str(v) for v in r] for r in t["printed"]]; nr, nc = len(P), len(P[0]); out = [[("structural", None)] * nc for _ in P]
-    if not table.rows: return out
-    G = [[read_cell(c) for c in r] for r in table.rows]
-    rs = np.zeros((nr, len(G)))
+def pair(t, table):
+    """Which returned row and column belongs to which printed row and column: ({printed row: returned row}, {column: column})."""
+    P = [[str(v) for v in r] for r in t["printed"]]; nr, nc = len(P), len(P[0])
+    if not table.rows: return {}, {}
+    G = [[read_cell(c) for c in r] for r in table.rows]; rs = np.zeros((nr, len(G)))
     for i in range(nr):
         for g, row in enumerate(G):
             nums = [d for k, d in row if k == "number"]
@@ -60,11 +58,20 @@ def align(t, table):
             label = max(sim(t["labels"][i].lower(), c.lower()) for c in table.rows[g][:2])
             rs[i, g] = (content + label) / 2
     rows = match(rs, .5)
-    if not rows: return out
+    if not rows: return {}, {}
     w = len(table.rows[0]); cs = np.zeros((nc, w))
     for j in range(nc):
         for c in range(w): cs[j, c] = np.mean([sim(P[i][j], G[g][c][1] or "") for i, g in rows.items()])
-    cols = match(cs, .3); usual = collections.Counter(table.widths[g] for g in rows.values()).most_common(1)[0][0]
+    return rows, match(cs, .3)
+
+
+def align(t, table):
+    """Pair printed cells with cells Patram returned. Returns rows of (status, digits). A lost row, a lost column or a
+    shifted row is 'structural': it is a table-layout failure and must not be counted as dozens of misread digits."""
+    P = [[str(v) for v in r] for r in t["printed"]]; nr, nc = len(P), len(P[0]); out = [[("structural", None)] * nc for _ in P]
+    rows, cols = pair(t, table)
+    if not rows: return out
+    G = [[read_cell(c) for c in r] for r in table.rows]; usual = collections.Counter(table.widths[g] for g in rows.values()).most_common(1)[0][0]
     for i, g in rows.items():
         if table.widths[g] != usual: continue                       # this row lost or gained a cell
         got = [G[g][cols[j]] if j in cols else ("structural", None) for j in range(nc)]
