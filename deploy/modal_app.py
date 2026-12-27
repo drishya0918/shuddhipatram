@@ -1,14 +1,12 @@
 """Runs full Patram 1.5 on a rented 24 GB GPU, with no public web address.
 In: pages on this PC. Out: Patram's answers, saved in cache/patram, and results/phase0.json.
-Needs: `modal setup`, a Modal secret named `huggingface` holding HF_TOKEN, and scripts/fetch_card.py already run.
-  modal run deploy/modal_app.py::download     once: puts the 16 GB of weights on a Modal volume (no GPU)
+Needs: deploy/download_weights.py and scripts/fetch_card.py already run, and a payment method on the Modal account.
   modal run deploy/modal_app.py::smoke        one page, prints what Patram said
   modal run deploy/modal_app.py::phase0       all Phase 0 pages, then the Gate 0 report
 The server settings copy vllm_patch/launch_vllm.sh from the model repository."""
 import subprocess, sys, time
 import modal
 
-REPO, REVISION = "bharatgenai/Patram1.5-7B", "02bef1fe7f87ee19288aacca852a7314567e3d96"
 SITE = "/usr/local/lib/python3.12/dist-packages/vllm"
 app = modal.App("shuddhipatram")
 weights = modal.Volume.from_name("patram-weights", create_if_missing=True)
@@ -16,16 +14,6 @@ image = (modal.Image.from_registry("vllm/vllm-openai:v0.30.0").entrypoint([])
          .add_local_dir("third_party/patram_card/vllm_patch", "/patram_patch", copy=True)
          .run_commands(f"cp /patram_patch/patram15_vllm0.30.0_patched.py {SITE}/model_executor/models/patram15.py",
                        "python3 /patram_patch/register_arch.py"))
-light = modal.Image.debian_slim(python_version="3.12").pip_install("huggingface_hub")
-
-
-@app.function(image=light, volumes={"/weights": weights}, secrets=[modal.Secret.from_name("huggingface")], timeout=3600)
-def download():
-    from huggingface_hub import snapshot_download
-    snapshot_download(REPO, revision=REVISION, local_dir="/weights/patram", ignore_patterns=["examples/assets/*"])
-    weights.commit()
-    print("weights ready")
-
 
 @app.cls(image=image, gpu="A10G", volumes={"/weights": weights}, timeout=900, startup_timeout=1200,
          scaledown_window=120, max_containers=1)

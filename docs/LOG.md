@@ -18,3 +18,5 @@
 - **Placeholder prompt replaced with Patram's own**, `Parse this document page to HTML code.`, from the gated example file. No Patram run was made with the placeholder.
 - **Modal server written.** It patches vLLM 0.30.0 inside the image, as the model's own `register_arch.py` allows, so Docker-in-Modal is not needed. It has no public address. It has not been run yet.
 - **The model repository's `generation_config.json` turns on random sampling** (temperature 0.2). Our client always sends temperature 0.
+- **Modal refuses any app that mentions a GPU until the account has a payment method** (seen with A10G and L4). The weight copy is now its own GPU-free app, `deploy/download_weights.py`.
+- **Background runs piped through `tail` hid a failure** by reporting exit code 0. Later runs keep the real exit code.
