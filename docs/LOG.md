@@ -3,10 +3,14 @@
 ## 27 December 2026
 
 - **Phase 0 started.** Gate 0 is NOT EVALUATED: Patram has not been run yet.
-- **No local GPU.** This PC has Intel graphics only. Patram needs a rented 24 GB GPU.
+- **No local GPU that can run full Patram** (see the correction below). It needs a rented 24 GB GPU.
 - **Patram's prompts are behind the access gate.** The public model page names the features but gives no prompt text. `configs/prompts.json` is marked `provisional` until the gated example files are read; every report says so.
 - **`launch_vllm.sh` starts Docker**, according to the model page. That may not work inside Modal, so its settings may have to be copied into a Modal image. To be checked once the file is readable.
 - **Prototype error model is too forgiving for Gate 0.** It calls any same-length reading a digit mix-up. `bench/phase0.py` uses a strict rule: one simple slip, or it is "unexplained".
 - **Layout failures are counted apart from wrong reads.** One lost row would otherwise look like many misread numbers and pass Gate 0 falsely.
 - **Unreadable marks and blanks are not counted as wrong reads.** They are reported separately.
 - **No `make` on this Windows PC**, and the local g++ is a 32-bit version 6.3. Use Docker for C++ work.
+- **The prototype does not reproduce `expected_output.txt` exactly.** Baseline rows match. Decoder rows move with compiler flags alone (same machine, same code, same Python packages). "Decoder + re-reads", accepted / wrong among accepted: expected 0.973 / 0.0051; `-O3 -march=native -ffast-math` 0.933 / 0.0005; `-O3` 0.984 / 0.0093. These are prototype numbers from a stand-in reader, not Patram results.
+  - Numbers right barely moves (0.978 to 0.980), so the decoding is steady. The acceptance cutoff is what moves: it is picked from only 30 dev pages.
+  - Fix for Phase 1: use plain `-O3` (no `-ffast-math`) as the reference build, and choose the cutoff in a steadier way.
+- **Correction: this PC does have an NVIDIA GPU**, an RTX 4060 Laptop with 8 GB. Windows lists it as not present, so it seems to be switched off. Patram's weights are about 15.5 GB, so the full model still does not fit. A shrunk 4-bit copy might, but it could make different mistakes, so it must not be used for Gate 0 or results.
