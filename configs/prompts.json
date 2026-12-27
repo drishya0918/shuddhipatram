@@ -1,5 +1,6 @@
 {
   "provisional": false,
-  "note": "Patram's own wording, from TEMPLATES['html'] in the model repository's examples/hf_examples.py (revision 02bef1f).",
-  "page_parse": "Parse this document page to HTML code."
+  "note": "Patram's own wording, from TEMPLATES['html'] and TEMPLATES['markdown'] in the model repository's examples/hf_examples.py (revision 02bef1f).",
+  "page_parse": "Parse this document page to HTML code.",
+  "page_parse_markdown": "Parse this document to Markdown."
 }

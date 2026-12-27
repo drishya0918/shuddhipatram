@@ -1,6 +1,6 @@
 """Draws whole synthetic pages with known answers. No reading happens here, so no OCR engine is involved.
 In: a seed. Out: <out>/<set>/NNN.jpg and <out>/<set>/truth.json (printed and true tables, cell boxes, blur level).
-Sets:  dev     30 pages, five blur levels, some with one planted paper mistake
+Sets:  dev     30 pages, five blur levels (or, with --shrink, poor low-detail scans), some with one planted paper mistake
        wrongsum 40 clear pages, each with exactly one wrong printed TOTAL (for the silent-fix rate)
        hidden  12 clear pages, each with three blotted-out body cells (does Patram abstain or invent?)
 Usage: python -m bench.make_pages --out data/phase0 --seed 1501 [--blur 0.6 1.0 1.4 1.8 2.2]"""
@@ -32,7 +32,7 @@ def change_digit(rng, v):
     return int(s[:k] + d + s[k + 1:])
 
 
-def make_page(rng, kind, blur):
+def make_page(rng, kind, blur, shrink=None):
     R, C = rng.randint(6, 14), rng.randint(3, 6)
     top = [rng.choice([300, 3000, 20000]) for _ in range(C)]
     body = [[rng.randint(t // 10, t) for t in top] for _ in range(R)]
@@ -75,23 +75,29 @@ def make_page(rng, kind, blur):
     a = cv2.GaussianBlur(a, (0, 0), blur).astype(float) * con + 255 * (1 - con) * .8
     a += np.random.default_rng(rng.getrandbits(32)).normal(0, 2 if clear else rng.uniform(2, 11), a.shape)
     q = 90 if clear else rng.randint(40, 90)
+    if shrink:                                     # a poor scan: detail is lost by shrinking, as in a low-resolution copy, then enlarged again
+        small = cv2.resize(np.clip(a, 0, 255).astype(np.uint8), None, fx=shrink, fy=shrink, interpolation=cv2.INTER_AREA)
+        small = cv2.imdecode(cv2.imencode(".jpg", small, [cv2.IMWRITE_JPEG_QUALITY, q])[1], 0)
+        a = cv2.resize(small, (W, H), interpolation=cv2.INTER_CUBIC).astype(float); q = 90
     jpg = cv2.imencode(".jpg", np.clip(a, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, q])[1].tobytes()
 
     def turn(b):
         p = np.array([[b[0], b[1], 1], [b[2], b[1], 1], [b[2], b[3], 1], [b[0], b[3], 1]]) @ M.T
         return [round(float(v), 1) for v in (*p.min(0), *p.max(0))]
-    return jpg, dict(kind=kind, blur=blur, contrast=round(con, 3), labels=labels, heads=heads, printed=printed, true=true,
+    return jpg, dict(kind=kind, blur=blur, level=shrink or blur, contrast=round(con, 3), labels=labels, heads=heads, printed=printed, true=true,
                      wrong_cell=wrong, hidden=hidden, boxes=[[turn(b) for b in r] for r in boxes])
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--out", default="data/phase0"); ap.add_argument("--seed", type=int, default=1501)
     ap.add_argument("--blur", type=float, nargs="+", default=[.6, 1., 1.4, 1.8, 2.2]); ap.add_argument("--sets", nargs="+", default=["dev", "wrongsum", "hidden"])
-    o = ap.parse_args(); count = dict(dev=30, wrongsum=40, hidden=12)
+    ap.add_argument("--shrink", type=float, nargs="+", help="poor scans for the dev set: keep this share of the detail, e.g. 0.5 0.4"); ap.add_argument("--dev", type=int, default=30)
+    o = ap.parse_args(); count = dict(dev=o.dev, wrongsum=40, hidden=12)
     for kind in o.sets:
         rng = random.Random(f"{o.seed}-{kind}"); folder = Path(o.out) / kind; folder.mkdir(parents=True, exist_ok=True); truth = []
         for n in range(count[kind]):
-            jpg, t = make_page(rng, kind, o.blur[n % len(o.blur)] if kind == "dev" else .5)
+            hard = kind == "dev" and o.shrink
+            jpg, t = make_page(rng, kind, .7 if hard else o.blur[n % len(o.blur)] if kind == "dev" else .5, o.shrink[n % len(o.shrink)] if hard else None)
             (folder / f"{n:03d}.jpg").write_bytes(jpg); truth.append(dict(file=f"{n:03d}.jpg", seed=o.seed, **t))
         (folder / "truth.json").write_text(json.dumps(truth), encoding="utf-8"); print(kind, len(truth), "pages")
 

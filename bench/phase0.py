@@ -84,7 +84,7 @@ def score(pages):
             for j, (status, d) in enumerate(r):
                 printed, true = str(t["printed"][i][j]), str(t["true"][i][j])
                 kind = status if status != "number" else "right" if d == printed else classify(printed, d)
-                cells.append(dict(page=p, file=t["file"], blur=t["blur"], row=i, col=j, printed=printed, true=true, read=d, kind=kind,
+                cells.append(dict(page=p, file=t["file"], level=t.get("level", t["blur"]), row=i, col=j, printed=printed, true=true, read=d, kind=kind,
                                   planted=[i, j] == t["wrong_cell"], hidden=[i, j] in t["hidden"]))
     return cells
 
@@ -104,7 +104,7 @@ def report(sets, answers_missing, prompts, settings=None):
     out["cut_off_answers"] = sum(a["finish_reason"] != "stop" for a in every)
     out["seconds_per_page"] = float(np.mean([a["seconds"] for a in every])) if every else None
     dev = score(sets.get("dev", []))
-    out["dev"] = summary(dev); out["by_blur"] = {str(b): summary([x for x in dev if x["blur"] == b]) for b in sorted({x["blur"] for x in dev})}
+    out["dev"] = summary(dev); out["by_level"] = {str(b): summary([x for x in dev if x["level"] == b]) for b in sorted({x["level"] for x in dev})}
     wrong = [x for x in dev if x["kind"] in FITS + ("unexplained",)]; fit = sum(x["kind"] in FITS for x in wrong)
     out["wrong_reads"], out["wrong_pages"], out["fit_share"] = len(wrong), len({x["page"] for x in wrong}), fit / len(wrong) if wrong else None
     out["wrong_examples"] = [{k: x[k] for k in ("file", "row", "col", "printed", "true", "read", "kind")} for x in wrong if x["kind"] == "unexplained"][:40]
@@ -149,9 +149,11 @@ def run(reader, data, prompts, workers=8, real=None):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--data", default="data/phase0"); ap.add_argument("--url"); ap.add_argument("--real")
     ap.add_argument("--offline", action="store_true"); ap.add_argument("--cache", default="cache/patram"); ap.add_argument("--out", default="results/phase0.json")
+    ap.add_argument("--prompt", help="name of a prompt in configs/prompts.json, if not page_parse")
     ap.add_argument("--settings", help="a JSON file saying how Patram was run, e.g. configs/reader.json")
     o = ap.parse_args(); prompts = json.loads(Path("configs/prompts.json").read_text(encoding="utf-8"))
     settings = json.loads(Path(o.settings).read_text(encoding="utf-8")) if o.settings else None
+    if o.prompt: prompts["page_parse"] = prompts[o.prompt]
     r = run(Patram(o.url, cache=o.cache, offline=o.offline, settings=settings), o.data, prompts, real=o.real)
     save(r, o.out)
 

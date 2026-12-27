@@ -14,11 +14,11 @@ def settings_for(dtype):
     return dict(engine="transformers 4.57.6", gpu="2x T4", dtype=dtype, revision=REVISION, max_tokens=8192, do_sample=False)
 
 
-def pack(name, user, dtypes, pages, prompt, control=False, root="out/kaggle"):
+def pack(name, user, dtypes, pages, prompts, control=False, root="out/kaggle"):
     base = Path(root) / name; data, book = base / "data", base / "notebook"
     for d in (data, book): shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True)
-    ways, jobs = [settings_for(d) for d in dtypes], []
-    for p in pages:
+    ways, jobs, prompts = [settings_for(d) for d in dtypes], [], [prompts] if isinstance(prompts, str) else prompts
+    for prompt, p in ((q, p) for q in prompts for p in pages):
         raw = Path(p).read_bytes(); sha = hashlib.sha256(raw).hexdigest(); file = sha + Path(p).suffix.lower(); (data / file).write_bytes(raw)
         jobs.append(dict(image=file, prompt=prompt, keys=[answer_key(sha, prompt, w) for w in ways]))
     (data / "manifest.json").write_text(json.dumps(dict(control=control, settings=ways, jobs=jobs), indent=1), encoding="utf-8")
@@ -45,9 +45,10 @@ def fetch(result, cache="cache/patram"):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="do", required=True); a = sub.add_parser("pack"); a.add_argument("name"); a.add_argument("--user", required=True)
     a.add_argument("--dtypes", nargs="+", required=True); a.add_argument("--pages", nargs="*", default=[]); a.add_argument("--sets", nargs="*", default=[]); a.add_argument("--control", action="store_true")
+    a.add_argument("--prompts", nargs="+", default=["page_parse"], help="names in configs/prompts.json"); a.add_argument("--folder", default="data/phase0")
     b = sub.add_parser("fetch"); b.add_argument("result"); o = ap.parse_args()
     if o.do == "fetch": print(fetch(o.result), "answers saved in cache/patram")
     else:
-        pages = o.pages + [str(p) for s in o.sets for p in sorted(Path("data/phase0", s).glob("*.jpg"))]
-        prompt = json.loads(Path("configs/prompts.json").read_text(encoding="utf-8"))["page_parse"]
-        print(*pack(o.name, o.user, o.dtypes, pages, prompt, o.control), "pages")
+        pages = o.pages + [str(p) for s in o.sets for p in sorted(Path(o.folder, s).glob("*.jpg"))]
+        known = json.loads(Path("configs/prompts.json").read_text(encoding="utf-8"))
+        print(*pack(o.name, o.user, o.dtypes, pages, [known[k] for k in o.prompts], o.control), "reads")
