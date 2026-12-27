@@ -31,6 +31,8 @@ Not shown yet: anything about Patram, real scans, or tables other than 8 x 4 wit
 
 Each has a kill rule, so a weak idea dies early and does not sink the project.
 
+**Scope cut, 27 December 2026 (agreed by the user, for lack of time):** dropped U8 self-teaching (Phase 9), U6 whole-book decoding (Phase 7), handwriting, and the fifth look. Text about them below is kept for reference only.
+
 | # | Upgrade | What it adds | Kill rule |
 |---|---|---|---|
 | U1 | **Ask again.** When decoding is unsure, re-read only the doubtful cells, a different way each time | Fewer false alarms (seen in prototype) | Drop if false alarms do not fall on dev |

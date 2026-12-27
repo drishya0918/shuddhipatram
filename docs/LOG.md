@@ -14,3 +14,4 @@
   - Numbers right barely moves (0.978 to 0.980), so the decoding is steady. The acceptance cutoff is what moves: it is picked from only 30 dev pages.
   - Fix for Phase 1: use plain `-O3` (no `-ffast-math`) as the reference build, and choose the cutoff in a steadier way.
 - **Correction: this PC does have an NVIDIA GPU**, an RTX 4060 Laptop with 8 GB. Windows lists it as not present, so it seems to be switched off. Patram's weights are about 15.5 GB, so the full model still does not fit. A shrunk 4-bit copy might, but it could make different mistakes, so it must not be used for Gate 0 or results.
+- **Scope cut agreed by the user:** self-teaching, whole-book decoding, handwriting and the fifth look are dropped. See PLAN.md section 3.
