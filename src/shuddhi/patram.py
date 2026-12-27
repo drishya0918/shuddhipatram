@@ -12,18 +12,23 @@ class CacheMiss(RuntimeError):
     pass
 
 
+def answer_key(image_sha256: str, prompt: str, settings: dict) -> str:
+    """The name an answer is saved under. Any change of image, prompt or setting gives a new name."""
+    return hashlib.sha256(json.dumps([image_sha256, prompt, settings], sort_keys=True).encode()).hexdigest()
+
+
 class Patram:
     def __init__(self, url=None, cache="cache/patram", model="patram", revision=REVISION,
-                 max_tokens=8192, offline=False, timeout=600, retries=3, post=None):
+                 max_tokens=8192, offline=False, timeout=600, retries=3, post=None, settings=None):
         self.url = (url or os.environ.get("PATRAM_URL", "http://localhost:8000")).rstrip("/")
         self.cache, self.offline, self.timeout, self.retries = Path(cache), offline, timeout, retries
         self.post = post or self._http      # `post` lets Modal carry the request without a public web address
-        self.settings = dict(model=model, revision=revision, max_tokens=max_tokens,
+        # `settings` names another way of running Patram (see configs/reader.json), so its answers never mix with these
+        self.settings = settings or dict(model=model, revision=revision, max_tokens=max_tokens,
                              temperature=0, seed=0, logprobs=True, top_logprobs=5)
 
     def key(self, image: bytes, prompt: str) -> str:
-        parts = [hashlib.sha256(image).hexdigest(), prompt, self.settings]
-        return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
+        return answer_key(hashlib.sha256(image).hexdigest(), prompt, self.settings)
 
     def read(self, image: bytes, prompt: str) -> dict:
         key = self.key(image, prompt)

@@ -1,0 +1,53 @@
+"""Packs pages for Kaggle, and brings Patram's answers back into the cache.
+  pack  In: pages. Out: out/kaggle/<name>/data (images + manifest, NO answers) and out/kaggle/<name>/notebook.
+  fetch In: the notebook's downloaded output folder. Out: checked answers in cache/patram.
+Usage: python scripts/kaggle_job.py pack smoke --user NAME --dtypes float16 bfloat16 --pages data/phase0/dev/000.jpg ... --control
+       python scripts/kaggle_job.py pack gate0 --user NAME --dtypes float16 --sets dev wrongsum hidden
+       python scripts/kaggle_job.py fetch out/kaggle/smoke/result"""
+import argparse, hashlib, json, shutil, sys
+from pathlib import Path
+sys.path[:0] = [str(Path(__file__).parents[1] / "src")]
+from shuddhi.patram import REVISION, answer_key
+
+
+def settings_for(dtype):
+    return dict(engine="transformers 4.57.6", gpu="2x T4", dtype=dtype, revision=REVISION, max_tokens=8192, do_sample=False)
+
+
+def pack(name, user, dtypes, pages, prompt, control=False, root="out/kaggle"):
+    base = Path(root) / name; data, book = base / "data", base / "notebook"
+    for d in (data, book): shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True)
+    ways, jobs = [settings_for(d) for d in dtypes], []
+    for p in pages:
+        raw = Path(p).read_bytes(); sha = hashlib.sha256(raw).hexdigest(); file = sha + Path(p).suffix.lower(); (data / file).write_bytes(raw)
+        jobs.append(dict(image=file, prompt=prompt, keys=[answer_key(sha, prompt, w) for w in ways]))
+    (data / "manifest.json").write_text(json.dumps(dict(control=control, settings=ways, jobs=jobs), indent=1), encoding="utf-8")
+    slug = f"shuddhi-{name}"
+    (data / "dataset-metadata.json").write_text(json.dumps(dict(title=slug + "-pages", id=f"{user}/{slug}-pages", licenses=[dict(name="CC0-1.0")])))
+    code = Path("deploy/kaggle/run_patram.py").read_text(encoding="utf-8")
+    (book / "run.ipynb").write_text(json.dumps(dict(nbformat=4, nbformat_minor=4, metadata=dict(kernelspec=dict(name="python3", display_name="Python 3", language="python")),
+        cells=[dict(cell_type="code", metadata={}, execution_count=None, outputs=[], source=code.splitlines(keepends=True))])), encoding="utf-8")
+    (book / "kernel-metadata.json").write_text(json.dumps(dict(id=f"{user}/{slug}", title=slug, code_file="run.ipynb", language="python", kernel_type="notebook",
+        is_private=True, enable_gpu=True, enable_internet=True, dataset_sources=[f"{user}/{slug}-pages"], competition_sources=[], kernel_sources=[]), indent=1))
+    return base, len(jobs)
+
+
+def fetch(result, cache="cache/patram"):
+    good = 0
+    for p in sorted(Path(result).rglob("answers/*.json")):
+        a = json.loads(p.read_text(encoding="utf-8"))
+        if a["key"] != p.stem or a["key"] != answer_key(a["image_sha256"], a["prompt"], a["settings"]):
+            raise SystemExit(f"{p.name}: the key does not match its contents")
+        to = Path(cache) / a["key"][:2] / p.name; to.parent.mkdir(parents=True, exist_ok=True); to.write_text(json.dumps(a, ensure_ascii=False), encoding="utf-8"); good += 1
+    return good
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="do", required=True); a = sub.add_parser("pack"); a.add_argument("name"); a.add_argument("--user", required=True)
+    a.add_argument("--dtypes", nargs="+", required=True); a.add_argument("--pages", nargs="*", default=[]); a.add_argument("--sets", nargs="*", default=[]); a.add_argument("--control", action="store_true")
+    b = sub.add_parser("fetch"); b.add_argument("result"); o = ap.parse_args()
+    if o.do == "fetch": print(fetch(o.result), "answers saved in cache/patram")
+    else:
+        pages = o.pages + [str(p) for s in o.sets for p in sorted(Path("data/phase0", s).glob("*.jpg"))]
+        prompt = json.loads(Path("configs/prompts.json").read_text(encoding="utf-8"))["page_parse"]
+        print(*pack(o.name, o.user, o.dtypes, pages, prompt, o.control), "pages")

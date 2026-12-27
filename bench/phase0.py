@@ -95,8 +95,9 @@ def summary(cells):
                 kinds=dict(c))
 
 
-def report(sets, answers_missing, prompts):
-    out = dict(provisional_prompts=prompts["provisional"], prompt=prompts["page_parse"], missing_answers=answers_missing)
+def report(sets, answers_missing, prompts, settings=None):
+    """answers_missing: {set name: pages without an answer}. Gate 0 needs every dev page; other sets are only flagged."""
+    out = dict(settings=settings, provisional_prompts=prompts["provisional"], prompt=prompts["page_parse"], missing_answers=answers_missing)
     every = [a for s in sets.values() for _, a in s]
     out["served_model"] = sorted({str(a["served_model"]) for a in every})
     out["logprobs_available"] = bool(every) and all(a["logprobs"] for a in every)
@@ -113,7 +114,7 @@ def report(sets, answers_missing, prompts):
     out["silent_fix"] = dict(wrong_totals=len(planted), counts=dict(s), rate_of_answered=s["silently fixed"] / answered if answered else None)
     h = [x for x in score(sets.get("hidden", [])) if x["hidden"]]
     out["hidden"] = dict(cells=len(h), counts=dict(collections.Counter(x["kind"] if x["read"] is None else "wrote the hidden number" if x["read"] == x["true"] else "invented a number" for x in h)))
-    if answers_missing or not dev: out["gate0"] = "NOT EVALUATED"
+    if answers_missing.get("dev") or not dev: out["gate0"] = "NOT EVALUATED"
     elif len(wrong) < MIN_WRONG: out["gate0"] = "FAIL: too few wrong reads, use harder scans"
     elif fit / len(wrong) < MIN_FIT: out["gate0"] = "FAIL: error categories do not cover enough wrong reads"
     else: out["gate0"] = "PASS"
@@ -136,7 +137,7 @@ def run(reader, data, prompts, workers=8, real=None):
     sets = collections.defaultdict(list)
     for (name, t, _), a in zip(jobs, answers):
         if t and not isinstance(a, str): sets[name].append((t, a))
-    out = report(sets, sum(1 for j, a in zip(jobs, answers) if j[1] and isinstance(a, str)), prompts)
+    out = report(sets, dict(collections.Counter(j[0] for j, a in zip(jobs, answers) if j[1] and isinstance(a, str))), prompts, reader.settings)
     out["failures"] = failed[:10]; out["real_pages"] = []
     for (name, _, p), a in zip(jobs, answers):
         if name == "real" and not isinstance(a, str):
@@ -148,8 +149,10 @@ def run(reader, data, prompts, workers=8, real=None):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--data", default="data/phase0"); ap.add_argument("--url"); ap.add_argument("--real")
     ap.add_argument("--offline", action="store_true"); ap.add_argument("--cache", default="cache/patram"); ap.add_argument("--out", default="results/phase0.json")
+    ap.add_argument("--settings", help="a JSON file saying how Patram was run, e.g. configs/reader.json")
     o = ap.parse_args(); prompts = json.loads(Path("configs/prompts.json").read_text(encoding="utf-8"))
-    r = run(Patram(o.url, cache=o.cache, offline=o.offline), o.data, prompts, real=o.real)
+    settings = json.loads(Path(o.settings).read_text(encoding="utf-8")) if o.settings else None
+    r = run(Patram(o.url, cache=o.cache, offline=o.offline, settings=settings), o.data, prompts, real=o.real)
     save(r, o.out)
 
 

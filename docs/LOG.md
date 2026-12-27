@@ -20,3 +20,8 @@
 - **The model repository's `generation_config.json` turns on random sampling** (temperature 0.2). Our client always sends temperature 0.
 - **Modal refuses any app that mentions a GPU until the account has a payment method** (seen with A10G and L4). The weight copy is now its own GPU-free app, `deploy/download_weights.py`.
 - **Background runs piped through `tail` hid a failure** by reporting exit code 0. Later runs keep the real exit code.
+- **Gate 0 moves to Kaggle (user's choice)**, on two free T4 GPUs, with the model's own Transformers route. The Modal server stays in the repo, unused.
+- **T4 cards have no native support for Patram's number format (bf16).** The first run compares fp16 and bf16 on a few pages, after a check against the model's own sample page. The precision used must be stated with the Gate 0 result.
+- **How Patram was run is now part of every saved answer's key**, so answers from different setups cannot mix.
+- **Gate 0 now needs every dev page, not every page.** Missing pages in the other sets are reported but do not block it.
+- **Kaggle cannot host the live demo.** Still to be solved.

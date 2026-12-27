@@ -67,7 +67,7 @@ def test_report_counts_exactly_the_known_damage(world):
     assert r["wrong_reads"] == 2 and r["fit_share"] == .5 and r["gate0"].startswith("FAIL: too few")
     assert r["silent_fix"]["counts"] == {"silently fixed": 1, "as printed": 3} and r["silent_fix"]["rate_of_answered"] == .25
     assert r["hidden"]["counts"] == {"wrote the hidden number": 1, "unreadable": 5}
-    assert r["logprobs_available"] and r["missing_answers"] == 0
+    assert r["logprobs_available"] and r["missing_answers"] == {}
     calls = srv.calls; again = phase0.run(Patram("http://127.0.0.1:1", cache=tmp / "cache", offline=True), tmp / "data", PROMPTS)
     assert again == r and srv.calls == calls                       # same report from saved answers, no server
 
@@ -75,7 +75,7 @@ def test_report_counts_exactly_the_known_damage(world):
 def test_a_missing_page_blocks_the_gate(world):
     tmp, answers = world; answers.pop(next(iter(answers))); _, url = serve(answers)
     r = phase0.run(Patram(url, cache=tmp / "cache"), tmp / "data", PROMPTS)
-    assert r["missing_answers"] == 1 and r["gate0"] == "NOT EVALUATED"
+    assert r["missing_answers"] == {"dev": 1} and r["gate0"] == "NOT EVALUATED"
 
 
 def test_server_without_logprobs_and_cache_key(tmp_path):
