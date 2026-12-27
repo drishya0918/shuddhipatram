@@ -122,9 +122,10 @@ def report(sets, answers_missing, prompts, settings=None):
 
 
 def run(reader, data, prompts, workers=8, real=None):
-    jobs = []
-    for folder in sorted(Path(data).iterdir()):
-        if (folder / "truth.json").exists():
+    jobs, seen = [], set()                                        # with several data folders, the first one that has a set wins
+    for folder in [f for d in (data if isinstance(data, (list, tuple)) else [data]) for f in sorted(Path(d).iterdir())]:
+        if folder.name not in seen and (folder / "truth.json").exists():
+            seen.add(folder.name)
             jobs += [(folder.name, t, folder / t["file"]) for t in json.loads((folder / "truth.json").read_text(encoding="utf-8"))]
     photos = sorted(p for p in Path(real).iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".png")) if real else []
     jobs += [("real", None, p) for p in photos]
@@ -147,7 +148,7 @@ def run(reader, data, prompts, workers=8, real=None):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--data", default="data/phase0"); ap.add_argument("--url"); ap.add_argument("--real")
+    ap = argparse.ArgumentParser(); ap.add_argument("--data", nargs="+", default=["data/phase0_poor", "data/phase0"]); ap.add_argument("--url"); ap.add_argument("--real")
     ap.add_argument("--offline", action="store_true"); ap.add_argument("--cache", default="cache/patram"); ap.add_argument("--out", default="results/phase0.json")
     ap.add_argument("--prompt", help="name of a prompt in configs/prompts.json, if not page_parse")
     ap.add_argument("--settings", help="a JSON file saying how Patram was run, e.g. configs/reader.json")
