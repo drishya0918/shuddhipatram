@@ -14,9 +14,10 @@ class CacheMiss(RuntimeError):
 
 class Patram:
     def __init__(self, url=None, cache="cache/patram", model="patram", revision=REVISION,
-                 max_tokens=8192, offline=False, timeout=600, retries=3):
+                 max_tokens=8192, offline=False, timeout=600, retries=3, post=None):
         self.url = (url or os.environ.get("PATRAM_URL", "http://localhost:8000")).rstrip("/")
         self.cache, self.offline, self.timeout, self.retries = Path(cache), offline, timeout, retries
+        self.post = post or self._http      # `post` lets Modal carry the request without a public web address
         self.settings = dict(model=model, revision=revision, max_tokens=max_tokens,
                              temperature=0, seed=0, logprobs=True, top_logprobs=5)
 
@@ -40,36 +41,37 @@ class Patram:
         os.replace(tmp, path)
         return answer
 
+    def _http(self, body):
+        token = os.environ.get("PATRAM_API_KEY")
+        headers = {"Authorization": f"Bearer {token}"} if token else {}
+        r = requests.post(f"{self.url}/v1/chat/completions", json=body, headers=headers, timeout=self.timeout)
+        return r.status_code, r.text
+
     def _call(self, image, prompt):
         mime = "image/png" if image[:4] == b"\x89PNG" else "image/jpeg"
         uri = f"data:{mime};base64,{base64.b64encode(image).decode()}"
         body = {k: v for k, v in self.settings.items() if k != "revision"}
         body["messages"] = [{"role": "user", "content": [
             {"type": "image_url", "image_url": {"url": uri}}, {"type": "text", "text": prompt}]}]
-        token = os.environ.get("PATRAM_API_KEY")
-        headers = {"Authorization": f"Bearer {token}"} if token else {}
         note, tries = None, 0
         while True:
             start = time.time()
             try:
-                r = requests.post(f"{self.url}/v1/chat/completions", json=body, headers=headers, timeout=self.timeout)
+                status, text = self.post(body)
             except (requests.ConnectionError, requests.Timeout):
-                tries += 1
-                if tries >= self.retries:
-                    raise
-                time.sleep(2 ** tries)
-                continue
-            if r.status_code == 400 and "logprob" in r.text.lower() and "logprobs" in body:
+                status, text = 503, "no connection"
+            if status == 400 and "logprob" in text.lower() and "logprobs" in body:
                 note = "server refused logprobs"
                 body.pop("logprobs"); body.pop("top_logprobs")
                 continue
-            if r.status_code >= 500 and tries + 1 < self.retries:
+            if status >= 500 and tries + 1 < self.retries:
                 tries += 1
                 time.sleep(2 ** tries)
                 continue
-            r.raise_for_status()
+            if status != 200:
+                raise RuntimeError(f"Patram server said {status}: {text[:300]}")
             break
-        data = r.json()
+        data = json.loads(text)
         choice = data["choices"][0]
         lp = (choice.get("logprobs") or {}).get("content")
         clean = lambda x: x if x is not None and math.isfinite(x) else None

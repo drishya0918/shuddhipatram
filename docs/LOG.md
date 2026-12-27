@@ -15,3 +15,6 @@
   - Fix for Phase 1: use plain `-O3` (no `-ffast-math`) as the reference build, and choose the cutoff in a steadier way.
 - **Correction: this PC does have an NVIDIA GPU**, an RTX 4060 Laptop with 8 GB. Windows lists it as not present, so it seems to be switched off. Patram's weights are about 15.5 GB, so the full model still does not fit. A shrunk 4-bit copy might, but it could make different mistakes, so it must not be used for Gate 0 or results.
 - **Scope cut agreed by the user:** self-teaching, whole-book decoding, handwriting and the fifth look are dropped. See PLAN.md section 3.
+- **Placeholder prompt replaced with Patram's own**, `Parse this document page to HTML code.`, from the gated example file. No Patram run was made with the placeholder.
+- **Modal server written.** It patches vLLM 0.30.0 inside the image, as the model's own `register_arch.py` allows, so Docker-in-Modal is not needed. It has no public address. It has not been run yet.
+- **The model repository's `generation_config.json` turns on random sampling** (temperature 0.2). Our client always sends temperature 0.

@@ -150,7 +150,11 @@ def main():
     ap.add_argument("--offline", action="store_true"); ap.add_argument("--cache", default="cache/patram"); ap.add_argument("--out", default="results/phase0.json")
     o = ap.parse_args(); prompts = json.loads(Path("configs/prompts.json").read_text(encoding="utf-8"))
     r = run(Patram(o.url, cache=o.cache, offline=o.offline), o.data, prompts, real=o.real)
-    Path(o.out).parent.mkdir(parents=True, exist_ok=True); Path(o.out).write_text(json.dumps(r, indent=1), encoding="utf-8")
+    save(r, o.out)
+
+
+def save(r, out):
+    Path(out).parent.mkdir(parents=True, exist_ok=True); Path(out).write_text(json.dumps(r, indent=1), encoding="utf-8")
     for k, v in r.items():
         if k not in ("prompt", "wrong_examples"): print(f"{k:22s} {json.dumps(v)}")
     if r["provisional_prompts"]: print("NOTE: these prompts are provisional, not the model card's own.")
