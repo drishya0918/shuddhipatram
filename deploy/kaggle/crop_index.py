@@ -23,7 +23,7 @@ Path(f"/kaggle/working/index_{way}.json").write_text(json.dumps(out)); print(way
 '''
 folder = next(Path("/kaggle/input").rglob("manifest.json")).parent; code = "/tmp/code"; zipfile.ZipFile(folder / "code.bin").extractall(code)
 print(subprocess.run("lscpu | grep 'Model name'", shell=True, capture_output=True, text=True).stdout, flush=True)
-for way in ("default", "again", "avx2", "sse42", "one_thread"):
+for way in ("default", "avx512"):
     env = dict(os.environ); env.pop("OPENCV_IPP", None)
-    if way in ("avx2", "sse42"): env["OPENCV_IPP"] = way
+    if way in ("avx2", "avx512", "sse42"): env["OPENCV_IPP"] = way
     subprocess.run([sys.executable, "-c", CHILD, str(folder), code, way], env=env)
