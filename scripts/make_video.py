@@ -1,5 +1,8 @@
 """Makes the submission video from the real slides, the real demo and a real run of the proof checker. Every number spoken comes from the results.
-Out: out/upload/video.mp4 and video.srt. Needs Windows (voice), Chrome or Edge, ffmpeg. Usage: python scripts/make_video.py"""
+Out: out/upload/video.mp4 and video.srt. Needs Windows (voice), Chrome or Edge, ffmpeg.
+Usage: python scripts/make_video.py                 voice already on this PC
+       python scripts/make_video.py text            writes out/upload/voice_text.txt, to paste into a voice website
+       python scripts/make_video.py voice.mp3       uses the recording made from that text; it is cut at the long pauses"""
 import functools, http.server, json, re, subprocess, sys, textwrap, threading, wave
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -51,10 +54,28 @@ def frame(pic, text, path):
     f.save(path)
 
 
-def main():
+def text():
+    """The narration for a voice website: one line per scene, with a long pause between lines so the recording can be cut again."""
+    out = Path("out/upload/voice_text.txt"); out.parent.mkdir(parents=True, exist_ok=True); t = '\n<break time="1.8s" />\n'.join(t.replace("Shuddhipatram", "Shuddhi Patram") for _, t in script()); out.write_text(t, encoding="utf-8"); print(out, len(t), "characters")
+
+
+def cut(recording, files):
+    """Cuts one recording into one file per line, at the longest pauses. Fails if those pauses do not stand out from the ordinary ones."""
+    whole = W / "voice.wav"; subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", recording, "-ar", "48000", "-ac", "1", whole], check=True)
+    log = subprocess.run(["ffmpeg", "-hide_banner", "-i", whole, "-af", "loudnorm=I=-16,silencedetect=n=-38dB:d=0.25", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
+    with wave.open(str(whole)) as w: end = w.getnframes() / w.getframerate()
+    a, b = ([float(x) for x in re.findall(rf"silence_{k}: (-?[\d.]+)", log)] for k in ("start", "end")); gaps = sorted(((y - x, max(0, x), y) for x, y in zip(a, b) if x > .3 and y < end - .3), reverse=True); need = len(files) - 1
+    assert len(gaps) >= need, f"found {len(gaps)} pauses, need {need}"; spare = gaps[need][0] if len(gaps) > need else 0; print(f"shortest pause between lines {gaps[need - 1][0]:.2f} s, longest pause inside a line {spare:.2f} s"); assert gaps[need - 1][0] > spare + .25, "cannot tell the pauses between lines from the others"
+    marks = sorted(gaps[:need], key=lambda g: g[1]); starts = [max(0, (b[0] if a and a[0] < .3 else 0) - .08)] + [g[2] - .08 for g in marks]; ends = [g[1] + .12 for g in marks] + [a[-1] + .12 if len(a) and (len(b) < len(a) or b[-1] >= end - .3) else end]
+    speed = max(1., (sum(y - x for x, y in zip(starts, ends)) + 12) / 172); assert speed <= 1.15, f"the voice is too slow for 3 minutes ({speed:.2f}x)"
+    for f, x, y in zip(files, starts, ends): subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{x:.3f}", "-to", f"{y:.3f}", "-i", whole, "-af", f"atempo={speed:.4f}", "-c:a", "pcm_s16le", f], check=True)
+
+
+def main(recording=None):
     S = script(); pics = pictures(); say = lambda t: re.sub("Patram", '<phoneme alphabet="ipa" ph="ˈpʌtrəm">Patram</phoneme>', re.sub("Shuddhipatram", "@@", escape(t))).replace("@@", '<phoneme alphabet="ipa" ph="ʃʊdiˈpʌtrəm">Shuddhipatram</phoneme>')
     L = [dict(file=str(W / f"{i:02d}.wav"), ssml=f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-US"><prosody rate="0.97">{say(t)}</prosody></speak>') for i, (_, t) in enumerate(S)]; (W / "lines.json").write_text(json.dumps(L), encoding="utf-8")
-    subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/speak.ps1", "-Lines", str(W / "lines.json")], check=True); clock, srt = 0., []; stamp = lambda s: f"{int(s // 3600):02d}:{int(s // 60) % 60:02d}:{int(s) % 60:02d},{int(s * 1000) % 1000:03d}"
+    if recording: cut(recording, [x["file"] for x in L])
+    else: subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/speak.ps1", "-Lines", str(W / "lines.json")], check=True); clock, srt = 0., []; stamp = lambda s: f"{int(s // 3600):02d}:{int(s // 60) % 60:02d}:{int(s) % 60:02d},{int(s * 1000) % 1000:03d}"
     long = []
     for i, (p, t) in enumerate(S):
         with wave.open(L[i]["file"]) as w: n = w.getnframes() / w.getframerate()
@@ -66,4 +87,4 @@ def main():
     Path("out/upload/video.srt").write_text("\n".join(srt), encoding="utf-8"); print(f"{out}: {clock:.0f} s, {out.stat().st_size / 1e6:.1f} MB"); assert clock < 178, "over 3 minutes"
 
 
-if __name__ == "__main__": main()
+if __name__ == "__main__": text() if sys.argv[1:] == ["text"] else main(*sys.argv[1:2])
