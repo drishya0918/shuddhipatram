@@ -1,6 +1,6 @@
 # Video script (under 3 minutes)
 
-Record the screen at 1920 × 1080 with your voice. Open these first: the slides (`submission/deck.pdf`), the demo at {{demo_url}}, and a terminal in the project folder.
+Record the screen at 1920 × 1080 with your voice. Open these first: the slides (`submission/deck.pdf`), the demo (`make demo`, then http://localhost:8765), and a terminal in the project folder.
 
 | Time | Show | Say |
 |---|---|---|
@@ -13,6 +13,6 @@ Record the screen at 1920 × 1080 with your voice. Open these first: the slides 
 | 2:00 | Slide 6 | "On {{s1_pages}} unseen pages we accepted {{accepted_pct}} of the numbers, and {{wrong_pct}} of those were wrong. Patram alone was wrong on {{patram_once_wrong_pct}}. The pages are drawn by us, so real scans will be harder." |
 | 2:20 | Terminal: `make verify` | "Every decision has a proof file. A separate small program checks them, without our other code." |
 | 2:35 | Slide 9 | "It has limits. Numbers in no total cannot be proved, and re-reading does not work on real scans yet." |
-| 2:50 | Slide 10 | "The code, the proofs and the demo are public. Thank you." |
+| 2:50 | Slide 10 | "The code, the proofs and the demo are all in the repository. Thank you." |
 
 Upload to YouTube as unlisted, then open the link in a private window to check it plays.

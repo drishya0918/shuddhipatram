@@ -27,7 +27,7 @@ Track 3: Zero silent errors
 ## Instructions to run
 
 ```
-git clone {{repo_url}} && cd shuddhipatram
+git clone {{repo_url}} && cd {{repo_name}}
 python -m venv .venv && source .venv/bin/activate      # Python 3.12 or newer
 pip install -r requirements.txt
 make build && make eval && make verify
