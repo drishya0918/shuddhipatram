@@ -87,3 +87,7 @@ Patram 1.5 in fp16, Markdown prompt, 30 poor-scan dev pages (`results/phase0_pag
 - The first run hung while loading the model straight from Kaggle's shared storage. Fixed by copying it to the machine first. The second run was cancelled by accident. The third is the one used.
 - **Search limits lowered** from 40,000/300 to 8,000/200 steps, because hard pages took up to 25 s per decode. Pages that run out of steps go to review. The Kaggle session itself ran with the old limits.
 - **Crops had different bytes on Kaggle and on the laptop.** OpenCV rounds differently on different processors, so 260 of 853 saved dev answers could not be found again, among them most blind looks, and no paper mistake could be confirmed (0 of 9 on dev). Fixed with `cache/crops.json`, a list of which crop is at which position. For dev it comes from repeating the run in the order of its log, which fits all 24 pages exactly. It holds positions and hashes only. Everyone now gets the same results on any machine. After the fix: 7 of 9 found on dev. No setting was changed and no test page had been scored.
+
+### Settings frozen
+
+`configs/frozen.yaml` was chosen on the 24 dev pages and committed before any test page was scored. Found and fixed on dev, before freezing: the "no blind looks" ablation accepted numbers that are in no total, which our own rule never does; "Patram told to abstain" was given an impossible cutoff, because it was only run on the test pages and decides for itself when to abstain.
