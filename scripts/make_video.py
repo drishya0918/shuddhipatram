@@ -2,7 +2,8 @@
 Out: out/upload/video.mp4 and video.srt. Needs Windows (voice), Chrome or Edge, ffmpeg.
 Usage: python scripts/make_video.py                 voice already on this PC
        python scripts/make_video.py text            writes out/upload/voice_text.txt, to paste into a voice website
-       python scripts/make_video.py voice.mp3       uses the recording made from that text; it is cut at the long pauses"""
+       python scripts/make_video.py voice.mp3       uses the recording made from that text; it is cut at the long pauses
+       python scripts/make_video.py 4:a.mp3 3:b.mp3 several recordings, each with how many lines it holds. Better: long recordings fade"""
 import functools, http.server, json, re, subprocess, sys, textwrap, threading, wave
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -71,11 +72,20 @@ def cut(recording, files):
     for f, x, y in zip(files, starts, ends): subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{x:.3f}", "-to", f"{y:.3f}", "-i", whole, "-af", f"atempo={speed:.4f}", "-c:a", "pcm_s16le", f], check=True)
 
 
-def main(recording=None):
+def level(f):
+    """Brings one line to the same speech loudness as the others."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", f, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr; now = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r)[-1]); t = f + ".tmp.wav"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f, "-af", f"volume={-17 - now:.2f}dB,alimiter=limit=0.84:level=false", "-c:a", "pcm_s16le", t], check=True); Path(t).replace(f); return now
+
+
+def main(*recordings):
     S = script(); pics = pictures(); say = lambda t: re.sub("Patram", '<phoneme alphabet="ipa" ph="ˈpʌtrəm">Patram</phoneme>', re.sub("Shuddhipatram", "@@", escape(t))).replace("@@", '<phoneme alphabet="ipa" ph="ʃʊdiˈpʌtrəm">Shuddhipatram</phoneme>')
     L = [dict(file=str(W / f"{i:02d}.wav"), ssml=f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-US"><prosody rate="0.97">{say(t)}</prosody></speak>') for i, (_, t) in enumerate(S)]; (W / "lines.json").write_text(json.dumps(L), encoding="utf-8")
-    if recording: cut(recording, [x["file"] for x in L])
+    if recordings:
+        parts = [r.split(":", 1) if re.match(r"\d+:", r) else (len(L), r) for r in recordings]; at = 0; assert sum(int(n) for n, _ in parts) == len(L)
+        for n, r in parts: cut(r, [x["file"] for x in L[at:at + int(n)]]); at += int(n)
     else: subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/speak.ps1", "-Lines", str(W / "lines.json")], check=True)
+    loud = [level(x["file"]) for x in L]; print("loudness of the lines before levelling", [round(x) for x in loud]); assert max(loud) - min(loud) < 10, "the recording fades: record it in shorter pieces"
     clock, srt = 0., []; stamp = lambda s: f"{int(s // 3600):02d}:{int(s // 60) % 60:02d}:{int(s) % 60:02d},{int(s * 1000) % 1000:03d}"
     long = []
     for i, (p, t) in enumerate(S):
@@ -88,4 +98,4 @@ def main(recording=None):
     Path("out/upload/video.srt").write_text("\n".join(srt), encoding="utf-8"); print(f"{out}: {clock:.0f} s, {out.stat().st_size / 1e6:.1f} MB"); assert clock < 178, "over 3 minutes"
 
 
-if __name__ == "__main__": text() if sys.argv[1:] == ["text"] else main(*sys.argv[1:2])
+if __name__ == "__main__": text() if sys.argv[1:] == ["text"] else main(*sys.argv[1:])
