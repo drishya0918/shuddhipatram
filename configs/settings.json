@@ -1,4 +1,4 @@
 {
   "note": "Working values, not frozen. margin_cut and flag_cut are to be chosen on dev pages read by Patram, then copied to frozen.yaml before any test page is scored.",
-  "lam": 9.0, "rho": 0.3, "cap": 6.0, "margin_cut": 3.0, "flag_cut": 2.0, "rounds": 2, "max_value": 999999999, "steps": 40000, "margin_steps": 300
+  "lam": 9.0, "rho": 0.3, "cap": 6.0, "margin_cut": 3.0, "flag_cut": 2.0, "rounds": 2, "max_value": 999999999, "steps": 8000, "margin_steps": 200
 }
