@@ -57,3 +57,17 @@ All numbers here are from practice pages with made-up slips. **None are Patram r
 - **Not built yet:** finding cell boxes on real scans. Crops use known boxes on synthetic pages only.
 - **Re-read job ready** (`bench/synthetic_looks.py`): crops travel in one file, because uploading hundreds of small files is slow here. It will be queued only after Gate 0 passes.
 - **Kaggle gives the Hugging Face token only to runs started by the user on the website.** Runs started from the command line cannot read it (tested). So the model is to be stored once as a private notebook's output (`deploy/kaggle/store_weights.ipynb`).
+
+## 28 December 2026
+
+### Gate 0: FAIL
+
+Patram 1.5 in fp16, Markdown prompt, 30 poor-scan dev pages (`results/phase0_page_parse_markdown.json`; the HTML prompt gives the same verdict).
+
+- **Enough mistakes: yes.** 749 wrong reads; at least 100 were needed.
+- **Mistakes of the expected kinds: no.** 68.5% are one simple slip; at least 80% were needed.
+- **Why:** at the three worst scan levels only about 1 number in 10 is right, and Patram often writes a plausible number that is not a slip of the printed one. At the three milder levels 88% of wrong reads fit. That split was made after seeing the data, so it explains the failure but does not turn it into a pass.
+- **Good news:** all 40 wrong totals were read as printed, none silently fixed. All 36 blotted-out numbers were left blank, none invented.
+- **Bad news:** on the poor scans Patram almost never says it cannot read a number.
+- **Markdown is about 5 times faster than HTML** here (42 against 205 seconds a page) with the same accuracy. Use Markdown.
+- The Kaggle login expired overnight. Kaggle's download command hands over files in pages; `scripts/kaggle_fetch.py` now fetches exactly what is missing.

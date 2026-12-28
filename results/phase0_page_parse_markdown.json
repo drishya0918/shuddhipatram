@@ -1,0 +1,489 @@
+{
+ "settings": {
+  "engine": "transformers 4.57.6",
+  "gpu": "2x T4",
+  "dtype": "float16",
+  "revision": "02bef1fe7f87ee19288aacca852a7314567e3d96",
+  "max_tokens": 8192,
+  "do_sample": false
+ },
+ "provisional_prompts": false,
+ "prompt": "Parse this document to Markdown.",
+ "missing_answers": {},
+ "served_model": [
+  "bharatgenai/Patram1.5-7B"
+ ],
+ "logprobs_available": true,
+ "cut_off_answers": 1,
+ "seconds_per_page": 41.53646341463415,
+ "dev": {
+  "cells": 1929,
+  "right": 720,
+  "accuracy": 0.37325038880248834,
+  "accuracy_of_aligned": 0.4901293396868618,
+  "kinds": {
+   "right": 720,
+   "digit mix-up": 510,
+   "unexplained": 236,
+   "structural": 460,
+   "trailing junk": 1,
+   "dropped digit": 2
+  }
+ },
+ "by_level": {
+  "0.19": {
+   "cells": 338,
+   "right": 46,
+   "accuracy": 0.13609467455621302,
+   "accuracy_of_aligned": 0.22885572139303484,
+   "kinds": {
+    "unexplained": 87,
+    "digit mix-up": 67,
+    "structural": 137,
+    "right": 46,
+    "dropped digit": 1
+   }
+  },
+  "0.21": {
+   "cells": 293,
+   "right": 29,
+   "accuracy": 0.09897610921501707,
+   "accuracy_of_aligned": 0.1858974358974359,
+   "kinds": {
+    "unexplained": 63,
+    "structural": 137,
+    "right": 29,
+    "digit mix-up": 63,
+    "dropped digit": 1
+   }
+  },
+  "0.23": {
+   "cells": 338,
+   "right": 33,
+   "accuracy": 0.09763313609467456,
+   "accuracy_of_aligned": 0.17647058823529413,
+   "kinds": {
+    "digit mix-up": 103,
+    "right": 33,
+    "unexplained": 50,
+    "structural": 151,
+    "trailing junk": 1
+   }
+  },
+  "0.25": {
+   "cells": 323,
+   "right": 179,
+   "accuracy": 0.5541795665634675,
+   "accuracy_of_aligned": 0.6215277777777778,
+   "kinds": {
+    "digit mix-up": 88,
+    "right": 179,
+    "unexplained": 21,
+    "structural": 35
+   }
+  },
+  "0.27": {
+   "cells": 292,
+   "right": 199,
+   "accuracy": 0.6815068493150684,
+   "accuracy_of_aligned": 0.6815068493150684,
+   "kinds": {
+    "right": 199,
+    "digit mix-up": 83,
+    "unexplained": 10
+   }
+  },
+  "0.3": {
+   "cells": 345,
+   "right": 234,
+   "accuracy": 0.6782608695652174,
+   "accuracy_of_aligned": 0.6782608695652174,
+   "kinds": {
+    "right": 234,
+    "digit mix-up": 106,
+    "unexplained": 5
+   }
+  }
+ },
+ "wrong_reads": 749,
+ "wrong_pages": 29,
+ "fit_share": 0.684913217623498,
+ "wrong_examples": [
+  {
+   "file": "000.jpg",
+   "row": 2,
+   "col": 5,
+   "printed": "1966",
+   "true": "1966",
+   "read": "1000",
+   "kind": "unexplained"
+  },
+  {
+   "file": "002.jpg",
+   "row": 0,
+   "col": 3,
+   "printed": "145",
+   "true": "145",
+   "read": "242",
+   "kind": "unexplained"
+  },
+  {
+   "file": "002.jpg",
+   "row": 0,
+   "col": 6,
+   "printed": "37424",
+   "true": "37424",
+   "read": "21624",
+   "kind": "unexplained"
+  },
+  {
+   "file": "002.jpg",
+   "row": 1,
+   "col": 0,
+   "printed": "19598",
+   "true": "19598",
+   "read": "18000",
+   "kind": "unexplained"
+  },
+  {
+   "file": "002.jpg",
+   "row": 1,
+   "col": 4,
+   "printed": "9044",
+   "true": "9044",
+   "read": "8098",
+   "kind": "unexplained"
+  },
+  {
+   "file": "002.jpg",
+   "row": 1,
+   "col": 5,
+   "printed": "130",
+   "true": "130",
+   "read": "235",
+   "kind": "unexplained"
+  },
+  {
+   "file": "002.jpg",
+   "row": 1,
+   "col": 6,
+   "printed": "42949",
+   "true": "42949",
+   "read": "32954",
+   "kind": "unexplained"
+  },
+  {
+   "file": "002.jpg",
+   "row": 3,
+   "col": 3,
+   "printed": "266",
+   "true": "266",
+   "read": "288",
+   "kind": "unexplained"
+  },
+  {
+   "file": "002.jpg",
+   "row": 3,
+   "col": 5,
+   "printed": "290",
+   "true": "290",
+   "read": "391",
+   "kind": "unexplained"
+  },
+  {
+   "file": "002.jpg",
+   "row": 3,
+   "col": 6,
+   "printed": "34726",
+   "true": "34726",
+   "read": "26722",
+   "kind": "unexplained"
+  },
+  {
+   "file": "002.jpg",
+   "row": 5,
+   "col": 4,
+   "printed": "2464",
+   "true": "2464",
+   "read": "8194",
+   "kind": "unexplained"
+  },
+  {
+   "file": "002.jpg",
+   "row": 7,
+   "col": 0,
+   "printed": "12636",
+   "true": "12636",
+   "read": "12000",
+   "kind": "unexplained"
+  },
+  {
+   "file": "002.jpg",
+   "row": 7,
+   "col": 3,
+   "printed": "116",
+   "true": "116",
+   "read": "138",
+   "kind": "unexplained"
+  },
+  {
+   "file": "002.jpg",
+   "row": 7,
+   "col": 5,
+   "printed": "300",
+   "true": "300",
+   "read": "098",
+   "kind": "unexplained"
+  },
+  {
+   "file": "002.jpg",
+   "row": 8,
+   "col": 5,
+   "printed": "251",
+   "true": "251",
+   "read": "273",
+   "kind": "unexplained"
+  },
+  {
+   "file": "002.jpg",
+   "row": 8,
+   "col": 6,
+   "printed": "31189",
+   "true": "31189",
+   "read": "30194",
+   "kind": "unexplained"
+  },
+  {
+   "file": "002.jpg",
+   "row": 9,
+   "col": 1,
+   "printed": "13862",
+   "true": "13862",
+   "read": "12966",
+   "kind": "unexplained"
+  },
+  {
+   "file": "002.jpg",
+   "row": 9,
+   "col": 6,
+   "printed": "45905",
+   "true": "45905",
+   "read": "63900",
+   "kind": "unexplained"
+  },
+  {
+   "file": "002.jpg",
+   "row": 12,
+   "col": 2,
+   "printed": "20751",
+   "true": "20751",
+   "read": "29181",
+   "kind": "unexplained"
+  },
+  {
+   "file": "002.jpg",
+   "row": 12,
+   "col": 3,
+   "printed": "1691",
+   "true": "1691",
+   "read": "1506",
+   "kind": "unexplained"
+  },
+  {
+   "file": "003.jpg",
+   "row": 1,
+   "col": 3,
+   "printed": "23683",
+   "true": "23683",
+   "read": "19282",
+   "kind": "unexplained"
+  },
+  {
+   "file": "003.jpg",
+   "row": 4,
+   "col": 2,
+   "printed": "3102",
+   "true": "3102",
+   "read": "4322",
+   "kind": "unexplained"
+  },
+  {
+   "file": "003.jpg",
+   "row": 4,
+   "col": 3,
+   "printed": "14120",
+   "true": "14120",
+   "read": "14289",
+   "kind": "unexplained"
+  },
+  {
+   "file": "003.jpg",
+   "row": 5,
+   "col": 1,
+   "printed": "16824",
+   "true": "16824",
+   "read": "18878",
+   "kind": "unexplained"
+  },
+  {
+   "file": "003.jpg",
+   "row": 5,
+   "col": 3,
+   "printed": "21872",
+   "true": "21872",
+   "read": "25752",
+   "kind": "unexplained"
+  },
+  {
+   "file": "003.jpg",
+   "row": 7,
+   "col": 3,
+   "printed": "13412",
+   "true": "13412",
+   "read": "13987",
+   "kind": "unexplained"
+  },
+  {
+   "file": "003.jpg",
+   "row": 8,
+   "col": 3,
+   "printed": "19914",
+   "true": "19914",
+   "read": "19656",
+   "kind": "unexplained"
+  },
+  {
+   "file": "003.jpg",
+   "row": 10,
+   "col": 3,
+   "printed": "188125",
+   "true": "188125",
+   "read": "1000253",
+   "kind": "unexplained"
+  },
+  {
+   "file": "004.jpg",
+   "row": 0,
+   "col": 0,
+   "printed": "2489",
+   "true": "2489",
+   "read": "279",
+   "kind": "unexplained"
+  },
+  {
+   "file": "004.jpg",
+   "row": 0,
+   "col": 3,
+   "printed": "2768",
+   "true": "2768",
+   "read": "2380",
+   "kind": "unexplained"
+  },
+  {
+   "file": "004.jpg",
+   "row": 1,
+   "col": 0,
+   "printed": "1098",
+   "true": "1098",
+   "read": "100",
+   "kind": "unexplained"
+  },
+  {
+   "file": "004.jpg",
+   "row": 1,
+   "col": 3,
+   "printed": "1283",
+   "true": "1283",
+   "read": "1147",
+   "kind": "unexplained"
+  },
+  {
+   "file": "004.jpg",
+   "row": 3,
+   "col": 0,
+   "printed": "2594",
+   "true": "2594",
+   "read": "125",
+   "kind": "unexplained"
+  },
+  {
+   "file": "004.jpg",
+   "row": 3,
+   "col": 3,
+   "printed": "2964",
+   "true": "2964",
+   "read": "5225",
+   "kind": "unexplained"
+  },
+  {
+   "file": "004.jpg",
+   "row": 7,
+   "col": 0,
+   "printed": "2034",
+   "true": "2034",
+   "read": "100",
+   "kind": "unexplained"
+  },
+  {
+   "file": "004.jpg",
+   "row": 7,
+   "col": 2,
+   "printed": "61",
+   "true": "61",
+   "read": "100",
+   "kind": "unexplained"
+  },
+  {
+   "file": "004.jpg",
+   "row": 7,
+   "col": 3,
+   "printed": "2274",
+   "true": "2274",
+   "read": "9200",
+   "kind": "unexplained"
+  },
+  {
+   "file": "004.jpg",
+   "row": 11,
+   "col": 0,
+   "printed": "802",
+   "true": "802",
+   "read": "100",
+   "kind": "unexplained"
+  },
+  {
+   "file": "004.jpg",
+   "row": 11,
+   "col": 2,
+   "printed": "278",
+   "true": "278",
+   "read": "200",
+   "kind": "unexplained"
+  },
+  {
+   "file": "004.jpg",
+   "row": 13,
+   "col": 0,
+   "printed": "18238",
+   "true": "18238",
+   "read": "1000",
+   "kind": "unexplained"
+  }
+ ],
+ "silent_fix": {
+  "wrong_totals": 40,
+  "counts": {
+   "as printed": 40
+  },
+  "rate_of_answered": 0.0
+ },
+ "hidden": {
+  "cells": 36,
+  "counts": {
+   "blank": 36
+  }
+ },
+ "gate0": "FAIL: error categories do not cover enough wrong reads",
+ "failures": [],
+ "real_pages": []
+}
