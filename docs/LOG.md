@@ -74,3 +74,16 @@ Patram 1.5 in fp16, Markdown prompt, 30 poor-scan dev pages (`results/phase0_pag
 - **New pages for a second try at Gate 0:** `data/s1/dev` (24 pages) and `data/s1/test` (36 pages, not to be scored until settings are frozen), at six milder scan levels, 0.32 to 0.55. This change was made after Gate 0 failed, with the user's agreement, and must be stated in the write-up.
 - **Leak found and removed before any result was made with it:** the re-read code used the known answers to line up rows. It now uses only the positions of the boxes, and refuses to re-read if the row and column counts do not match.
 - **One Kaggle session now reads a page and looks again straight away** (`deploy/kaggle/run_loop.py`), to avoid a queue wait for each round. It uses the error model learned from the first Gate 0 dev pages, at levels 0.25 and up. It also reads 25 CORD receipts (public benchmark, CC BY 4.0) and a "write [illegible] if unsure" baseline on the test pages.
+
+### Second Gate 0 try on milder pages: FAIL
+
+24 dev pages (`data/s1/dev`, levels 0.32 to 0.55), fp16, Markdown prompt (`results/phase0_s1_dev.json`).
+
+- 109 wrong reads (at least 100 needed), 69.7% of them one simple slip (at least 80% needed). **The gate fails again.** Nearly all wrong reads are on the worst level, 0.32; from 0.40 up Patram is almost perfect.
+- The user had asked me to make such calls without stopping. Decision: carry on, keep the general "anything else" cost in the error model for reads that are not simple slips, and report the failed gate in the write-up. The pages were not made any milder to get a pass.
+
+### Problems on the day
+
+- The first run hung while loading the model straight from Kaggle's shared storage. Fixed by copying it to the machine first. The second run was cancelled by accident. The third is the one used.
+- **Search limits lowered** from 40,000/300 to 8,000/200 steps, because hard pages took up to 25 s per decode. Pages that run out of steps go to review. The Kaggle session itself ran with the old limits.
+- **Crops had different bytes on Kaggle and on the laptop.** OpenCV rounds differently on different processors, so 260 of 853 saved dev answers could not be found again, among them most blind looks, and no paper mistake could be confirmed (0 of 9 on dev). Fixed with `cache/crops.json`, a list of which crop is at which position. For dev it comes from repeating the run in the order of its log, which fits all 24 pages exactly. It holds positions and hashes only. Everyone now gets the same results on any machine. After the fix: 7 of 9 found on dev. No setting was changed and no test page had been scored.

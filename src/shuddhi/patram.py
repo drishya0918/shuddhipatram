@@ -30,8 +30,9 @@ class Patram:
     def key(self, image: bytes, prompt: str) -> str:
         return answer_key(hashlib.sha256(image).hexdigest(), prompt, self.settings)
 
-    def read(self, image: bytes, prompt: str) -> dict:
-        key = self.key(image, prompt)
+    def read(self, image: bytes, prompt: str, known_as: str | None = None) -> dict:
+        """`known_as`: the crop's hash on the machine that asked Patram (cache/crops.json). Only used to find a saved answer."""
+        key = answer_key(known_as, prompt, self.settings) if known_as and self.offline else self.key(image, prompt)
         path = self.cache / key[:2] / f"{key}.json"
         if path.exists():
             return json.loads(path.read_text(encoding="utf-8"))

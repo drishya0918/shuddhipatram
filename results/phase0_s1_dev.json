@@ -1,0 +1,406 @@
+{
+ "settings": {
+  "engine": "transformers 4.57.6",
+  "gpu": "2x T4",
+  "dtype": "float16",
+  "revision": "02bef1fe7f87ee19288aacca852a7314567e3d96",
+  "max_tokens": 8192,
+  "do_sample": false
+ },
+ "provisional_prompts": false,
+ "prompt": "Parse this document to Markdown.",
+ "missing_answers": {},
+ "served_model": [
+  "bharatgenai/Patram1.5-7B"
+ ],
+ "logprobs_available": false,
+ "cut_off_answers": 0,
+ "seconds_per_page": 34.89791666666667,
+ "dev": {
+  "cells": 1636,
+  "right": 1492,
+  "accuracy": 0.9119804400977995,
+  "accuracy_of_aligned": 0.9319175515302935,
+  "kinds": {
+   "right": 1492,
+   "digit mix-up": 76,
+   "structural": 35,
+   "unexplained": 33
+  }
+ },
+ "by_level": {
+  "0.32": {
+   "cells": 259,
+   "right": 124,
+   "accuracy": 0.47876447876447875,
+   "accuracy_of_aligned": 0.5535714285714286,
+   "kinds": {
+    "right": 124,
+    "digit mix-up": 67,
+    "structural": 35,
+    "unexplained": 33
+   }
+  },
+  "0.36": {
+   "cells": 263,
+   "right": 255,
+   "accuracy": 0.9695817490494296,
+   "accuracy_of_aligned": 0.9695817490494296,
+   "kinds": {
+    "right": 255,
+    "digit mix-up": 8
+   }
+  },
+  "0.4": {
+   "cells": 259,
+   "right": 259,
+   "accuracy": 1.0,
+   "accuracy_of_aligned": 1.0,
+   "kinds": {
+    "right": 259
+   }
+  },
+  "0.45": {
+   "cells": 277,
+   "right": 276,
+   "accuracy": 0.9963898916967509,
+   "accuracy_of_aligned": 0.9963898916967509,
+   "kinds": {
+    "right": 276,
+    "digit mix-up": 1
+   }
+  },
+  "0.5": {
+   "cells": 309,
+   "right": 309,
+   "accuracy": 1.0,
+   "accuracy_of_aligned": 1.0,
+   "kinds": {
+    "right": 309
+   }
+  },
+  "0.55": {
+   "cells": 269,
+   "right": 269,
+   "accuracy": 1.0,
+   "accuracy_of_aligned": 1.0,
+   "kinds": {
+    "right": 269
+   }
+  }
+ },
+ "wrong_reads": 109,
+ "wrong_pages": 7,
+ "fit_share": 0.6972477064220184,
+ "wrong_examples": [
+  {
+   "file": "012.jpg",
+   "row": 2,
+   "col": 1,
+   "printed": "13671",
+   "true": "13671",
+   "read": "10473",
+   "kind": "unexplained"
+  },
+  {
+   "file": "012.jpg",
+   "row": 6,
+   "col": 2,
+   "printed": "958",
+   "true": "958",
+   "read": "618",
+   "kind": "unexplained"
+  },
+  {
+   "file": "012.jpg",
+   "row": 6,
+   "col": 4,
+   "printed": "19618",
+   "true": "19618",
+   "read": "18478",
+   "kind": "unexplained"
+  },
+  {
+   "file": "012.jpg",
+   "row": 7,
+   "col": 0,
+   "printed": "10866",
+   "true": "10866",
+   "read": "17804",
+   "kind": "unexplained"
+  },
+  {
+   "file": "012.jpg",
+   "row": 7,
+   "col": 1,
+   "printed": "15456",
+   "true": "15456",
+   "read": "17934",
+   "kind": "unexplained"
+  },
+  {
+   "file": "012.jpg",
+   "row": 7,
+   "col": 4,
+   "printed": "27589",
+   "true": "27589",
+   "read": "19989",
+   "kind": "unexplained"
+  },
+  {
+   "file": "012.jpg",
+   "row": 8,
+   "col": 1,
+   "printed": "8705",
+   "true": "8705",
+   "read": "8163",
+   "kind": "unexplained"
+  },
+  {
+   "file": "012.jpg",
+   "row": 8,
+   "col": 3,
+   "printed": "163",
+   "true": "163",
+   "read": "149",
+   "kind": "unexplained"
+  },
+  {
+   "file": "012.jpg",
+   "row": 10,
+   "col": 4,
+   "printed": "35828",
+   "true": "35828",
+   "read": "22829",
+   "kind": "unexplained"
+  },
+  {
+   "file": "012.jpg",
+   "row": 12,
+   "col": 4,
+   "printed": "29895",
+   "true": "29895",
+   "read": "15877",
+   "kind": "unexplained"
+  },
+  {
+   "file": "012.jpg",
+   "row": 13,
+   "col": 3,
+   "printed": "138",
+   "true": "138",
+   "read": "236",
+   "kind": "unexplained"
+  },
+  {
+   "file": "012.jpg",
+   "row": 13,
+   "col": 4,
+   "printed": "38757",
+   "true": "38757",
+   "read": "19751",
+   "kind": "unexplained"
+  },
+  {
+   "file": "012.jpg",
+   "row": 14,
+   "col": 0,
+   "printed": "152188",
+   "true": "152188",
+   "read": "1622388",
+   "kind": "unexplained"
+  },
+  {
+   "file": "012.jpg",
+   "row": 14,
+   "col": 1,
+   "printed": "186018",
+   "true": "186018",
+   "read": "1694016",
+   "kind": "unexplained"
+  },
+  {
+   "file": "012.jpg",
+   "row": 14,
+   "col": 2,
+   "printed": "19947",
+   "true": "19947",
+   "read": "189347",
+   "kind": "unexplained"
+  },
+  {
+   "file": "012.jpg",
+   "row": 14,
+   "col": 4,
+   "printed": "360296",
+   "true": "360296",
+   "read": "1622386",
+   "kind": "unexplained"
+  },
+  {
+   "file": "018.jpg",
+   "row": 0,
+   "col": 5,
+   "printed": "40319",
+   "true": "40319",
+   "read": "91119",
+   "kind": "unexplained"
+  },
+  {
+   "file": "018.jpg",
+   "row": 1,
+   "col": 4,
+   "printed": "3739",
+   "true": "3739",
+   "read": "5766",
+   "kind": "unexplained"
+  },
+  {
+   "file": "018.jpg",
+   "row": 1,
+   "col": 5,
+   "printed": "20493",
+   "true": "20493",
+   "read": "31403",
+   "kind": "unexplained"
+  },
+  {
+   "file": "018.jpg",
+   "row": 3,
+   "col": 1,
+   "printed": "18608",
+   "true": "18608",
+   "read": "10000",
+   "kind": "unexplained"
+  },
+  {
+   "file": "018.jpg",
+   "row": 3,
+   "col": 3,
+   "printed": "130",
+   "true": "130",
+   "read": "250",
+   "kind": "unexplained"
+  },
+  {
+   "file": "018.jpg",
+   "row": 4,
+   "col": 1,
+   "printed": "15823",
+   "true": "15823",
+   "read": "13320",
+   "kind": "unexplained"
+  },
+  {
+   "file": "018.jpg",
+   "row": 4,
+   "col": 5,
+   "printed": "33990",
+   "true": "33990",
+   "read": "23000",
+   "kind": "unexplained"
+  },
+  {
+   "file": "018.jpg",
+   "row": 5,
+   "col": 4,
+   "printed": "3950",
+   "true": "3950",
+   "read": "4356",
+   "kind": "unexplained"
+  },
+  {
+   "file": "018.jpg",
+   "row": 7,
+   "col": 2,
+   "printed": "880",
+   "true": "880",
+   "read": "838",
+   "kind": "unexplained"
+  },
+  {
+   "file": "018.jpg",
+   "row": 8,
+   "col": 2,
+   "printed": "2885",
+   "true": "2885",
+   "read": "2307",
+   "kind": "unexplained"
+  },
+  {
+   "file": "018.jpg",
+   "row": 8,
+   "col": 5,
+   "printed": "30432",
+   "true": "30432",
+   "read": "16632",
+   "kind": "unexplained"
+  },
+  {
+   "file": "018.jpg",
+   "row": 9,
+   "col": 0,
+   "printed": "923",
+   "true": "923",
+   "read": "625",
+   "kind": "unexplained"
+  },
+  {
+   "file": "018.jpg",
+   "row": 9,
+   "col": 1,
+   "printed": "3826",
+   "true": "3826",
+   "read": "5536",
+   "kind": "unexplained"
+  },
+  {
+   "file": "018.jpg",
+   "row": 11,
+   "col": 4,
+   "printed": "17279",
+   "true": "17279",
+   "read": "7278",
+   "kind": "unexplained"
+  },
+  {
+   "file": "018.jpg",
+   "row": 12,
+   "col": 1,
+   "printed": "14333",
+   "true": "14333",
+   "read": "16113",
+   "kind": "unexplained"
+  },
+  {
+   "file": "018.jpg",
+   "row": 13,
+   "col": 4,
+   "printed": "137888",
+   "true": "137888",
+   "read": "187398",
+   "kind": "unexplained"
+  },
+  {
+   "file": "018.jpg",
+   "row": 13,
+   "col": 5,
+   "printed": "322580",
+   "true": "322580",
+   "read": "323596",
+   "kind": "unexplained"
+  }
+ ],
+ "silent_fix": {
+  "wrong_totals": 0,
+  "counts": {},
+  "rate_of_answered": null
+ },
+ "hidden": {
+  "cells": 0,
+  "counts": {}
+ },
+ "gate0": "FAIL: error categories do not cover enough wrong reads",
+ "failures": [],
+ "real_pages": []
+}
