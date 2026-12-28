@@ -28,7 +28,7 @@ Patram does all the reading. A test fails if any other OCR engine is imported.
 ## Run it
 
 ```
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv && source .venv/bin/activate      # Python 3.12 or newer
 pip install -r requirements.txt
 make build     # compiles the decoder (needs g++)
 make eval      # prints every result from saved Patram answers, no GPU
