@@ -75,7 +75,8 @@ def main(recording=None):
     S = script(); pics = pictures(); say = lambda t: re.sub("Patram", '<phoneme alphabet="ipa" ph="ˈpʌtrəm">Patram</phoneme>', re.sub("Shuddhipatram", "@@", escape(t))).replace("@@", '<phoneme alphabet="ipa" ph="ʃʊdiˈpʌtrəm">Shuddhipatram</phoneme>')
     L = [dict(file=str(W / f"{i:02d}.wav"), ssml=f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-US"><prosody rate="0.97">{say(t)}</prosody></speak>') for i, (_, t) in enumerate(S)]; (W / "lines.json").write_text(json.dumps(L), encoding="utf-8")
     if recording: cut(recording, [x["file"] for x in L])
-    else: subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/speak.ps1", "-Lines", str(W / "lines.json")], check=True); clock, srt = 0., []; stamp = lambda s: f"{int(s // 3600):02d}:{int(s // 60) % 60:02d}:{int(s) % 60:02d},{int(s * 1000) % 1000:03d}"
+    else: subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/speak.ps1", "-Lines", str(W / "lines.json")], check=True)
+    clock, srt = 0., []; stamp = lambda s: f"{int(s // 3600):02d}:{int(s // 60) % 60:02d}:{int(s) % 60:02d},{int(s * 1000) % 1000:03d}"
     long = []
     for i, (p, t) in enumerate(S):
         with wave.open(L[i]["file"]) as w: n = w.getnframes() / w.getframerate()
