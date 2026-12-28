@@ -22,20 +22,23 @@ def session(m, images, out, ask, clock=time.time):
     try: from bench.bill_looks import BillLooker
     except ImportError: BillLooker = None
     from shuddhi import looks, pipeline
+    try: from shuddhi.second_look import SecondLook
+    except ImportError: SecondLook = None
     from shuddhi.patram import answer_key
     out.mkdir(parents=True, exist_ok=True); start, problems, places = clock(), [], {}; left = lambda: m["stop_after"] - (clock() - start)
     for n, p in enumerate(m["pages"]):
         if left() < 0: problems.append(f"time is up before page {n}"); break
         try:
             show = p["set"] in m.get("show", ["dev"]); whole = SessionReader(ask, m["page_settings"], out, answer_key, show); near = SessionReader(ask, m["crop_settings"], out, answer_key, show); t0 = clock()
-            image = images(p["image"]); text = whole.read(image, m["prompt"])["text"]; index = {}; look = BillLooker(p["layout"], image, text, near, index) if "layout" in p else Looker(p["boxes"], image, text, near); blind = set()
+            image = images(p["image"]); text = whole.read(image, m["prompt"])["text"]; index = {}; look = BillLooker(p["layout"], image, text, near, index) if "layout" in p else SecondLook(image, text, near, index) if p.get("find") else Looker(p["boxes"], image, text, near); blind = set()
             def again(kind, row, col, count):
                 if kind in looks.BLIND:
                     if (row, col) not in blind and len(blind) >= m["blind_limit"]: return None
                     blind.add((row, col))
                 return look(kind, row, col, count)
             pipeline.run(text, m["models"], m["settings"], again)
-            if "layout" in p: places[p["image"].split(".")[0]] = index; (out.parent / "bill_crops.json").write_text(json.dumps(places)); print("IDX " + json.dumps({p["image"].split(".")[0]: index}), flush=True)
+            if p.get("find"): print("FOUND " + json.dumps(dict(page=p["image"][:8], why=look.why)), flush=True)
+            if "layout" in p or p.get("find"): places[p["image"].split(".")[0]] = index; (out.parent / "bill_crops.json").write_text(json.dumps(places)); print("IDX " + json.dumps({p["image"].split(".")[0]: index}), flush=True)
             for i in range(len(p.get("boxes", []))): near.read(*look.crop(looks.ROW, i, 0))              # every row and column, for the voting baselines
             for j in range(len(p["boxes"][0]) if "boxes" in p else 0): near.read(*look.crop(looks.COLUMN, 0, j))
             print(f"page {n} {p['set']} {p['image'][:8]}: {near.n} extra looks, {len(blind)} numbers seen alone, {clock() - t0:.0f} s, {left():.0f} s left", flush=True)
