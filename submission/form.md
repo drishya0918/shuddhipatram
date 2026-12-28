@@ -18,7 +18,7 @@ Track 3: Zero silent errors
 
 **How Patram is used.** Full-page parsing to Markdown, re-reading a row, a column or one number alone, and its blanks as evidence that a number is unreadable. Patram does all the reading.
 
-**Where it fails.** At an equal share accepted (84.2%), Patram's own confidence was wrong on 0.2% and we were wrong on 0.7%, so its confidence sorts sure from unsure numbers better than our margin does. That cutoff could only be picked with the answers in hand. Numbers that belong to no total cannot be proved. Two misreads that cancel out cannot be seen. Re-reading works on our own pages; finding number positions on real scans is not built yet. 13 accepted numbers were wrong, on 6 of 36 pages.
+**Where it fails.** At an equal share accepted (84.2%), Patram's own confidence was wrong on 0.2% and we were wrong on 0.7%, so its confidence sorts sure from unsure numbers better than our margin does. That cutoff could only be picked with the answers in hand. Numbers that belong to no total cannot be proved. Two misreads that cancel out cannot be seen. Re-reading works on our own pages; finding number positions on real scans is not built yet. The test pages contain only tables with row and column totals. The checks for GST, quantity × rate and amounts in words are built, but were tried only on pretend readings, never on Patram's. 13 accepted numbers were wrong, on 6 of 36 pages.
 
 **Who it is for.** Auditors, accounts offices, and researchers working with scanned public records.
 

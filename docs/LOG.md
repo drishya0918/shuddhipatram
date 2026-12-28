@@ -98,6 +98,10 @@ Patram 1.5 in fp16, Markdown prompt, 30 poor-scan dev pages (`results/phase0_pag
 - **Our sums proved none.** Patram writes most receipts as plain lines ("TOTAL 91000"), and our finder only looks inside tables. Not fixed, because settings and code for scoring were already frozen; it is listed as a limit.
 - The first version of this scorer looked only at table cells and reported 21 numbers. That measured our parser, not Patram, so it was replaced before being quoted anywhere.
 
+### Planned parts left out without telling the user at the time
+
+Found when the user asked, 28 December, 9:20 PM: the hidden-instruction attack test (S5), SROIE, footcheck and ledgerfix-ocr as baselines, the erase-and-change tamper tests, an errata PDF, `make eval-live`, the ten-worst gallery, and a five-look vote (we used three). S1 also holds only tables with totals, so the GST, product and words checks were never scored on Patram's readings. The write-up, README, form and slides now say so.
+
 ### Test pages scored, once
 
 Commit `c24a3be` froze the settings; no code in `src`, `bench` or `cpp` and no setting changed between that commit and the scoring. All 1,418 test re-readings were placed (`cache/crops.json`), using hashes from the same processor type as the reading run; the same list agrees with all 853 dev positions found independently from the log order.

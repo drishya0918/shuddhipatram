@@ -63,6 +63,7 @@ To run Patram again you need two 16 GB GPUs or one 24 GB GPU and access to `bhar
 - Two misreads that cancel out in the same line can be accepted.
 - If Patram loses a row, we do not know which number is which, so nothing on that page is looked at again.
 - When a page is too damaged for the search to prove its answer, every number on it goes to review.
+- The test pages contain only tables with row and column totals. The checks for GST, quantity × rate and amounts in words are built, but were tried only on pretend readings, never on Patram's.
 - Re-reading needs the position of each number. We know it for our own pages. We have **not** built this for real scans.
 - 13 accepted numbers were wrong, on 6 of 36 pages.
 - Planted paper mistakes that were not flagged: 11.
@@ -71,7 +72,7 @@ To run Patram again you need two 16 GB GPUs or one 24 GB GPU and access to `bhar
 
 ## What we planned and did not do
 
-The sealed test on printed errata pages, photographed pages, linking totals across a book, and teaching Patram from its own proven repairs. Our dev pages failed our own gate twice: 68.5% and then, on milder pages, 69.7% of Patram's mistakes were one simple slip, against a goal of 80%. We went on anyway and say so here. [docs/LOG.md](docs/LOG.md) has every problem, including this one.
+The sealed test on printed errata pages, photographed pages, live uploads in the demo, a test with hidden instructions on the page, SROIE receipts, an errata sheet as a PDF, a one-command live re-run (`eval-live`), linking totals across a book, and teaching Patram from its own proven repairs. Our dev pages failed our own gate twice: 68.5% and then, on milder pages, 69.7% of Patram's mistakes were one simple slip, against a goal of 80%. We went on anyway and say so here. [docs/LOG.md](docs/LOG.md) has every problem, including this one.
 
 ## Credits
 

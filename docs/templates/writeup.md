@@ -38,8 +38,9 @@ It copied {{silent_as_printed}} of {{silent_pages}} wrong totals exactly as prin
 - If Patram loses a row, nothing on that page is looked at again.
 - All table pages are drawn by us. Finding number positions on real scans is not built, so re-reading does not work there yet.
 - Our dev pages failed our own gate twice: {{gate_fit}} and then, on milder pages, {{gate_fit_2}} of mistakes were simple slips (goal 80%). We went on anyway.
+- The test pages contain only tables with row and column totals. The checks for GST, quantity × rate and amounts in words are built, but were tried only on pretend readings, never on Patram's.
 - Patram ran in fp16, not its own bf16 format.
-- Dropped for lack of time: the sealed errata test, photographed pages, whole-book decoding, self-teaching.
+- Dropped for lack of time: the sealed errata test, photographed pages, live uploads, the hidden-instruction attack test, SROIE receipts, whole-book decoding, self-teaching. We did not run footcheck or ledgerfix-ocr.
 
 ## Prior work and what is ours
 Using totals to check OCR is not new, and we compare against it. Ours: decoding the whole page at once with measured reading errors, separating a misread from a mistake on the paper, blind re-reads, and proof files anyone can check.
