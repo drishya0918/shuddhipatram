@@ -1,5 +1,6 @@
 """The evaluation. Every method sees the same saved Patram answers.
   python -m bench.evaluate tune    dev pages only: learns the error models, picks every cutoff, writes configs/frozen.yaml
+  python -m bench.evaluate live    the same test pages, asking a running Patram server again; writes results/live.json, never results.json
   python -m bench.evaluate test    test pages, with the frozen settings: writes results/results.json and proof files
 Right = the number PRINTED on the paper. A method that quietly writes the correct sum over a wrong printed total is wrong."""
 import argparse, collections, hashlib, json, os, sys
@@ -119,8 +120,14 @@ def bootstrap(a, b, rounds=2000):
     d = np.array([f(a[i].sum(0)) - f(b[i].sum(0)) for i in rng.integers(0, len(a), (rounds, len(a)))]); return {k: [float(q) for q in np.percentile(d[:, j], [2.5, 97.5])] for j, k in enumerate(("right", "accepted", "wrong_among_accepted"))}
 
 
-def collect(folder, cache, models, s, prompts, ablation=None):
-    way = json.loads(Path("configs/reader.json").read_text()); readers = [Patram(offline=True, cache=cache, settings={**way, "max_tokens": m}) for m in (8192, 512)]; T = json.loads((Path(folder) / "truth.json").read_text())
+def readers_for(cache, url=None):
+    """Whole-page and crop reader: saved answers, or (with a url) a running Patram server, whose answers are kept apart from ours."""
+    if url: return [Patram(url, cache=cache, max_tokens=m) for m in (8192, 512)]
+    way = json.loads(Path("configs/reader.json").read_text()); return [Patram(offline=True, cache=cache, settings={**way, "max_tokens": m}) for m in (8192, 512)]
+
+
+def collect(folder, cache, models, s, prompts, ablation=None, url=None):
+    readers = readers_for(cache, url); T = json.loads((Path(folder) / "truth.json").read_text())
     def one(t):
         try: return t, *run_page(t, (Path(folder) / t["file"]).read_bytes(), readers, prompts, models, s, ablation)
         except CacheMiss: return t, {}, None
@@ -146,17 +153,17 @@ def tune(folder="data/s1/dev", cache="cache/patram", out=FROZEN):
     frozen = dict(note="Chosen on dev pages only. JSON is valid YAML.", dev_pages=read, settings={**s, "margin_cut": max(cuts[OURS], .01)}, cuts=cuts, models=models, looks_on_dev=stats, dev={n: measure(pages, n, cuts[n])[0] for n in cuts}); Path(out).write_text(json.dumps(frozen, indent=1)); return frozen
 
 
-def test(folder="data/s1/test", cache="cache/patram", frozen=FROZEN, out="results/results.json", proofs="results/proofs"):
-    raw = Path(frozen).read_text(); f = json.loads(raw); prompts = load_prompts(); rows = collect(folder, cache, f["models"], f["settings"], prompts); pages = [(t, o) for t, o, _ in rows if o]; methods, per = {}, {}
+def test(folder="data/s1/test", cache="cache/patram", frozen=FROZEN, out="results/results.json", proofs="results/proofs", url=None):
+    raw = Path(frozen).read_text(); f = json.loads(raw); prompts = load_prompts(); rows = collect(folder, cache, f["models"], f["settings"], prompts, url=url); pages = [(t, o) for t, o, _ in rows if o]; methods, per = {}, {}
     for n, c in f["cuts"].items(): methods[n], per[n] = measure(pages, n, c); methods[n]["curve"] = curve(pages, n)
     extra = {}
-    for n, a in ABLATIONS.items(): q = [(t, o) for t, o, _ in collect(folder, cache, f["models"], f["settings"], prompts, a) if o]; extra[n] = measure(q, OURS, f["cuts"][OURS])[0]
+    for n, a in ABLATIONS.items(): q = [(t, o) for t, o, _ in collect(folder, cache, f["models"], f["settings"], prompts, a, url) if o]; extra[n] = measure(q, OURS, f["cuts"][OURS])[0]
     if proofs:
         Path(proofs).mkdir(parents=True, exist_ok=True)
         for t, _, r in rows:
             if r: (Path(proofs) / (Path(t["file"]).stem + ".json")).write_text(json.dumps(proof.write(r, hashlib.sha256((Path(folder) / t["file"]).read_bytes()).hexdigest())), encoding="utf-8")
     base = [n for n in (SURE, VOTE, FIX, VOTEFIX) if n in methods and methods[n]["accepted_count"]]; best = max(base, key=lambda n: methods[n]["right"]) if base else ONCE
-    res = dict(precision="fp16 on 2x T4 (Patram's own format is bf16)", pages_read=len(pages), pages_in_set=len(rows), frozen_sha256=hashlib.sha256(raw.encode()).hexdigest(), methods=methods, best_baseline=best, versus_best=bootstrap(per[OURS], per[best]), ablations=extra, looks_per_page=float(np.mean([r.asked for *_, r in rows if r])) if rows else None)
+    res = dict(precision=f"live server {url}" if url else "fp16 on 2x T4 (Patram's own format is bf16)", pages_read=len(pages), pages_in_set=len(rows), frozen_sha256=hashlib.sha256(raw.encode()).hexdigest(), methods=methods, best_baseline=best, versus_best=bootstrap(per[OURS], per[best]), ablations=extra, looks_per_page=float(np.mean([r.asked for *_, r in rows if r])) if rows else None)
     Path(out).parent.mkdir(parents=True, exist_ok=True); Path(out).write_text(json.dumps(res, indent=1)); return res
 
 
@@ -166,6 +173,6 @@ def show(m):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("do", choices=["tune", "test"]); o = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("do", choices=["tune", "test", "live"]); ap.add_argument("--url", default=os.environ.get("PATRAM_URL", "http://localhost:8000")); o = ap.parse_args()
     if o.do == "tune": f = tune(); print("DEV pages read:", f["dev_pages"], json.dumps(f["looks_on_dev"])); show(f["dev"]); print("cutoffs", f["cuts"])
-    else: r = test(); print("TEST pages:", r["pages_read"], "of", r["pages_in_set"]); show(r["methods"]); print("without one part of Shuddhipatram:"); show(r["ablations"]); print("best baseline:", r["best_baseline"], r["versus_best"])
+    else: r = test(cache="cache/live", out="results/live.json", proofs=None, url=o.url) if o.do == "live" else test(); print("TEST pages:", r["pages_read"], "of", r["pages_in_set"]); show(r["methods"]); print("without one part of Shuddhipatram:"); show(r["ablations"]); print("best baseline:", r["best_baseline"], r["versus_best"])

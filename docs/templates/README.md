@@ -36,6 +36,7 @@ python -m venv .venv && source .venv/bin/activate      # Python 3.12 or newer
 pip install -r requirements.txt
 make build     # compiles the decoder (needs g++)
 make eval      # prints every result from saved Patram answers, no GPU
+make eval-live # asks a running Patram server again (set PATRAM_URL)
 make verify    # checks every proof file with the independent checker
 make test      # everyday tests
 make demo      # saved-run demo at http://localhost:8765
@@ -61,7 +62,7 @@ To run Patram again you need two 16 GB GPUs or one 24 GB GPU and access to `bhar
 
 ## What we planned and did not do
 
-The sealed test on printed errata pages, photographed pages, live uploads in the demo, a test with hidden instructions on the page, SROIE receipts, an errata sheet as a PDF, a one-command live re-run (`eval-live`), linking totals across a book, and teaching Patram from its own proven repairs. Our dev pages failed our own gate twice: {{gate_fit}} and then, on milder pages, {{gate_fit_2}} of Patram's mistakes were one simple slip, against a goal of 80%. We went on anyway and say so here. [docs/LOG.md](docs/LOG.md) has every problem, including this one.
+The sealed test on printed errata pages, photographed pages, live uploads in the demo, a test with hidden instructions on the page, SROIE receipts, linking totals across a book, and teaching Patram from its own proven repairs. Our dev pages failed our own gate twice: {{gate_fit}} and then, on milder pages, {{gate_fit_2}} of Patram's mistakes were one simple slip, against a goal of 80%. We went on anyway and say so here. [docs/LOG.md](docs/LOG.md) has every problem, including this one.
 
 ## Credits
 

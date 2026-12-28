@@ -7,6 +7,9 @@ build:            ## compile the decoder
 eval: build       ## every result, from saved Patram answers
 	$(PY) -m bench.evaluate test
 
+eval-live: build  ## ask a running Patram server again (set PATRAM_URL); needs a GPU somewhere
+	$(PY) -m bench.evaluate live
+
 verify:           ## check every proof file with the independent checker
 	$(PY) verify/check_proof.py results/proofs/*.json --cache cache/patram
 
@@ -21,9 +24,9 @@ demo:             ## saved-run demo
 
 submission:       ## fill every text from the results, then make pictures and PDFs
 	$(PY) scripts/failures.py && $(PY) scripts/build_demo.py && $(PY) scripts/chart.py && $(PY) scripts/fill_submission.py
-	$(PY) scripts/make_pdfs.py snapshots && $(PY) scripts/make_pdfs.py pdfs
+	$(PY) scripts/errata_pdf.py && $(PY) scripts/make_pdfs.py snapshots && $(PY) scripts/make_pdfs.py pdfs
 
 package:          ## zips for upload, with a check for tokens
 	$(PY) scripts/package.py
 
-.PHONY: build eval verify test oracle demo submission package
+.PHONY: build eval eval-live verify test oracle demo submission package

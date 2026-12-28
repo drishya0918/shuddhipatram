@@ -11,3 +11,5 @@ third_party/
 data/real/
 out/
 SUBMISSION.md
+cache/live/
+results/live.json
