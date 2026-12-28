@@ -22,7 +22,7 @@ def draw(results="results/results.json", out="submission/snapshots/chart.png"):
         for s in ("top", "right", "bottom"): ax.spines[s].set_visible(False)
         ax.spines["left"].set_color("#d0d0d0")
     axes[0].set_yticks(list(y), names); [l.set_fontweight("bold") or l.set_color(INK) for l in axes[0].get_yticklabels() if l.get_text() == ev.OURS]
-    found = f"{ev.OURS} listed {us['paper_found']} of the {planted} paper mistakes, with {us['paper_false']} false alarms." ; fig.text(.012, .035, f"{r['pages_read']} pages drawn by us, {us['numbers']:,} numbers. {found} Cutoffs were chosen on separate pages.", color=SOFT, fontsize=11)
+    found = f"{ev.OURS} listed {us['paper_found']} of the {planted} paper mistakes, with {us['paper_false']} false alarm{'' if us['paper_false'] == 1 else 's'}." ; fig.text(.012, .035, f"{r['pages_read']} pages drawn by us, {us['numbers']:,} numbers. {found} Cutoffs were chosen on separate pages.", color=SOFT, fontsize=11)
     fig.tight_layout(rect=(0, .07, 1, 1), w_pad=2.5); Path(out).parent.mkdir(parents=True, exist_ok=True); fig.savefig(out, facecolor="white"); return out
 
 

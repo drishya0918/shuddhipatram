@@ -1,0 +1,226 @@
+{
+ "wrong": [
+  {
+   "file": "012.jpg",
+   "level": 0.32,
+   "row": 0,
+   "col": 5,
+   "printed": 335,
+   "said": 135,
+   "margin": 6.0
+  },
+  {
+   "file": "014.jpg",
+   "level": 0.4,
+   "row": 5,
+   "col": 0,
+   "printed": 11917,
+   "said": 11937,
+   "margin": 1.75294
+  },
+  {
+   "file": "016.jpg",
+   "level": 0.5,
+   "row": 0,
+   "col": 3,
+   "printed": 13789,
+   "said": 13780,
+   "margin": 2.10851
+  },
+  {
+   "file": "016.jpg",
+   "level": 0.5,
+   "row": 4,
+   "col": 1,
+   "printed": 266,
+   "said": 268,
+   "margin": 6.0
+  },
+  {
+   "file": "016.jpg",
+   "level": 0.5,
+   "row": 4,
+   "col": 3,
+   "printed": 13436,
+   "said": 13438,
+   "margin": 6.0
+  },
+  {
+   "file": "020.jpg",
+   "level": 0.4,
+   "row": 0,
+   "col": 4,
+   "printed": 19835,
+   "said": 10835,
+   "margin": 6.0
+  },
+  {
+   "file": "020.jpg",
+   "level": 0.4,
+   "row": 8,
+   "col": 3,
+   "printed": 83,
+   "said": 983,
+   "margin": 2.00811
+  },
+  {
+   "file": "024.jpg",
+   "level": 0.32,
+   "row": 4,
+   "col": 4,
+   "printed": 10484,
+   "said": 10464,
+   "margin": 6.0
+  },
+  {
+   "file": "030.jpg",
+   "level": 0.32,
+   "row": 4,
+   "col": 5,
+   "printed": 23061,
+   "said": 25061,
+   "margin": 4.05079
+  },
+  {
+   "file": "030.jpg",
+   "level": 0.32,
+   "row": 5,
+   "col": 3,
+   "printed": 438,
+   "said": 428,
+   "margin": 6.0
+  },
+  {
+   "file": "030.jpg",
+   "level": 0.32,
+   "row": 9,
+   "col": 1,
+   "printed": 18979,
+   "said": 10979,
+   "margin": 6.0
+  },
+  {
+   "file": "030.jpg",
+   "level": 0.32,
+   "row": 9,
+   "col": 5,
+   "printed": 32948,
+   "said": 32940,
+   "margin": 6.0
+  },
+  {
+   "file": "030.jpg",
+   "level": 0.32,
+   "row": 12,
+   "col": 1,
+   "printed": 13686,
+   "said": 13606,
+   "margin": 6.0
+  }
+ ],
+ "missed_paper_mistakes": [
+  {
+   "file": "000.jpg",
+   "level": 0.32,
+   "cell": [
+    8,
+    1
+   ]
+  },
+  {
+   "file": "008.jpg",
+   "level": 0.4,
+   "cell": [
+    6,
+    4
+   ]
+  },
+  {
+   "file": "012.jpg",
+   "level": 0.32,
+   "cell": [
+    0,
+    0
+   ]
+  },
+  {
+   "file": "014.jpg",
+   "level": 0.4,
+   "cell": [
+    5,
+    0
+   ]
+  },
+  {
+   "file": "015.jpg",
+   "level": 0.45,
+   "cell": [
+    7,
+    2
+   ]
+  },
+  {
+   "file": "020.jpg",
+   "level": 0.4,
+   "cell": [
+    0,
+    1
+   ]
+  },
+  {
+   "file": "022.jpg",
+   "level": 0.5,
+   "cell": [
+    1,
+    2
+   ]
+  },
+  {
+   "file": "025.jpg",
+   "level": 0.36,
+   "cell": [
+    10,
+    6
+   ]
+  },
+  {
+   "file": "027.jpg",
+   "level": 0.45,
+   "cell": [
+    8,
+    2
+   ]
+  },
+  {
+   "file": "030.jpg",
+   "level": 0.32,
+   "cell": [
+    4,
+    2
+   ]
+  },
+  {
+   "file": "035.jpg",
+   "level": 0.55,
+   "cell": [
+    5,
+    6
+   ]
+  }
+ ],
+ "accepted_by_level": {
+  "0.32": 0.633,
+  "0.36": 0.997,
+  "0.4": 0.677,
+  "0.45": 0.819,
+  "0.5": 0.99,
+  "0.55": 0.997
+ },
+ "lines": [
+  "13 accepted numbers were wrong, on 6 of 36 pages.",
+  "Planted paper mistakes that were not flagged: 11.",
+  "At the poorest scan quality with the fewest accepted (level 0.32) only 63% of numbers were accepted.",
+  "Pages where the search could not prove its answer, so every number went to review: 2."
+ ],
+ "main": "13 accepted numbers were wrong, on 6 of 36 pages."
+}

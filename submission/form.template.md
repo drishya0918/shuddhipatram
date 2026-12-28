@@ -12,13 +12,13 @@ Track 3: Zero silent errors
 
 **What you get for each number.** Accept, repaired, send for review, abstain, or "the paper does not add up". Every decision carries a proof file that a separate small program can check.
 
-**Results.** On {{s1_pages}} unseen test pages it accepted {{accepted_pct}} of numbers, and {{wrong_pct}} of those were wrong. Patram alone with its own confidence accepted {{patram_accepted_pct}} at {{patram_wrong_pct}} wrong. The strongest simple baseline, {{best_baseline}}, accepted {{baseline_accepted_pct}} at {{baseline_wrong_pct}} wrong. {{paper_sentence}} The pages are drawn by us at six scan qualities.
+**Results.** On {{s1_pages}} unseen test pages it accepted {{accepted_pct}} of numbers, and {{wrong_pct}} of those were wrong. Patram read once and trusted fully was wrong on {{once_wrong_pct}}. {{limit_sentence}} {{paper_sentence}} {{hid_sentence}} The pages are drawn by us at six scan qualities.
 
 **What we learned about Patram.** It never silently corrected a wrong total ({{silent_fixed}} of {{silent_pages}}). On poor scans it guesses instead of saying it cannot read. {{receipt_sentence}}
 
 **How Patram is used.** Full-page parsing to Markdown, re-reading a row, a column or one number alone, and its blanks as evidence that a number is unreadable. Patram does all the reading.
 
-**Where it fails.** Numbers that belong to no total cannot be proved. Two misreads that cancel out cannot be seen. Re-reading works on our own pages; finding number positions on real scans is not built yet. {{main_failure_sentence}}
+**Where it fails.** {{equal_sentence}} Numbers that belong to no total cannot be proved. Two misreads that cancel out cannot be seen. Re-reading works on our own pages; finding number positions on real scans is not built yet. {{main_failure_sentence}}
 
 **Who it is for.** Auditors, accounts offices, and researchers working with scanned public records.
 

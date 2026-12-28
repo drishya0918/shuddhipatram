@@ -97,3 +97,13 @@ Patram 1.5 in fp16, Markdown prompt, 30 poor-scan dev pages (`results/phase0_pag
 - Patram reads them well: 142 of 159 labelled numbers of three or more digits, one reading each.
 - **Our sums proved none.** Patram writes most receipts as plain lines ("TOTAL 91000"), and our finder only looks inside tables. Not fixed, because settings and code for scoring were already frozen; it is listed as a limit.
 - The first version of this scorer looked only at table cells and reported 21 numbers. That measured our parser, not Patram, so it was replaced before being quoted anywhere.
+
+### Test pages scored, once
+
+Commit `c24a3be` froze the settings; no code in `src`, `bench` or `cpp` and no setting changed between that commit and the scoring. All 1,418 test re-readings were placed (`cache/crops.json`), using hashes from the same processor type as the reading run; the same list agrees with all 853 dev positions found independently from the log order.
+
+- **Good:** 0.67% wrong among accepted, inside the 1% limit set on dev. All four other methods with a cutoff went over it. 11 of 22 paper mistakes listed, 1 false alarm. Totals repair hid 16 of 22.
+- **Bad:** we accept the fewest numbers (84.1%). 11 paper mistakes missed, 1 hidden, 13 accepted numbers wrong.
+- **Worst news:** at an equal share accepted, Patram's own confidence makes fewer errors than our margin (0.2% against 0.7%). Its cutoff did not carry over from dev to test, but as a way of sorting numbers it is better. The decoder does not use it. Combining the two is the first thing to try next; it was not tried now, because that would be tuning on the test pages.
+- Blind looks and the learned mix-up costs did not clearly help.
+- Telling Patram to write [illegible] when unsure changed nothing: same number accepted, same number wrong.

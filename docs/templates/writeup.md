@@ -17,11 +17,15 @@ A page is treated like a noisy signal. Row totals, column totals, GST and amount
 
 {{results_table}}
 
-{{paper_sentence}} Difference from the strongest baseline ({{best_baseline}}), 95% range over pages: share right {{diff_right}}, share accepted {{diff_accepted}}, share wrong among accepted {{diff_wrong}}.
+{{limit_sentence}} {{paper_sentence}} {{hid_sentence}} Difference from the strongest baseline ({{best_baseline}}), 95% range over pages: share right {{diff_right}}, share accepted {{diff_accepted}}, share wrong among accepted {{diff_wrong}}.
 
 ![Chart](submission/snapshots/chart.png)
 
+**What got worse.** We accept fewer numbers than every other method here, and get slightly fewer right overall than Patram read once. {{equal_sentence}}
+
 {{ablation_table}}
+
+{{parts_sentence}}
 
 {{receipt_sentence}}
 
@@ -41,4 +45,4 @@ It copied {{silent_as_printed}} of {{silent_pages}} wrong totals exactly as prin
 Using totals to check OCR is not new, and we compare against it. Ours: decoding the whole page at once with measured reading errors, separating a misread from a mistake on the paper, blind re-reads, and proof files anyone can check.
 
 ## Next steps
-Find number positions on real scans, then run the sealed test on old government volumes that print their own errata pages.
+Add Patram's own confidence to our decoder, since each knows something the other does not. Look for sums in plain lines as well as tables. Find number positions on real scans, then run the sealed test on old government volumes that print their own errata pages.

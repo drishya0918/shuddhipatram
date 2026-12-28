@@ -11,6 +11,10 @@ Every number gets one of: **accept**, **repaired** (accepted, with proof), **pri
 
 "Right" means the number printed on the paper, even when the paper is wrong. Cutoffs were chosen on {{dev_pages}} dev pages for at most 1% wrong, then frozen before any test page was scored. Against the strongest baseline ({{best_baseline}}), the difference in share accepted is {{diff_accepted}} (95% range, resampling pages).
 
+{{limit_sentence}} {{paper_sentence}} {{hid_sentence}}
+
+**What got worse.** We accept fewer numbers than every other method here, and get slightly fewer right overall than Patram read once. {{equal_sentence}}
+
 ![Share accepted against share wrong](submission/snapshots/chart.png)
 
 **What these numbers are not.** The pages are drawn by us at six scan qualities, with invented names. Patram ran in fp16 on free GPUs, not in its own bf16 format. Real scans will be harder. See [failures](#where-it-fails).
