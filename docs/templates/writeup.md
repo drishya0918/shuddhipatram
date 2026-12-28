@@ -8,7 +8,7 @@ A page is treated like a noisy signal. Row totals, column totals, GST and amount
 
 - **Looks.** Patram 1.5 reads the whole page. For doubtful numbers it reads the row, the column, and the number alone, twice, with nothing else visible.
 - **Error model.** How each look goes wrong is learned on dev pages: digit mix-ups, dropped digits, extra digits.
-- **Decoder.** An exact search in C++ with whole-number costs. It matched brute force on 500 tiny documents with no wrong answer.
+- **Decoder.** An exact search in C++ with whole-number costs. It is checked against brute force on tiny documents (`make oracle`). When it runs out of steps it says so, and the page goes to review.
 - **Verdicts.** Each number has a safety margin: how much worse the next best explanation is. "The paper does not add up" also needs both blind looks to agree on the printed figure, and evidence that this cell and not its neighbour is at fault.
 - **Proof.** Every verdict is written to a file that a separate short program checks.
 
@@ -33,7 +33,7 @@ It copied {{silent_as_printed}} of {{silent_pages}} wrong totals exactly as prin
 - Two misreads that cancel out in one line cannot be seen by sums. Numbers in no total cannot be proved.
 - If Patram loses a row, nothing on that page is looked at again.
 - All table pages are drawn by us. Finding number positions on real scans is not built, so re-reading does not work there yet.
-- Our first dev pages failed our own gate ({{gate_fit}} of mistakes were simple slips, goal 80%). We drew milder pages and tested again.
+- Our dev pages failed our own gate twice: {{gate_fit}} and then, on milder pages, {{gate_fit_2}} of mistakes were simple slips (goal 80%). We went on anyway.
 - Patram ran in fp16, not its own bf16 format.
 - Dropped for lack of time: the sealed errata test, photographed pages, whole-book decoding, self-teaching.
 

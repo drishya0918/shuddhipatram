@@ -19,4 +19,11 @@ oracle: build     ## 500 tiny documents against brute force
 demo:             ## saved-run demo
 	$(PY) -m http.server 8765 --directory app
 
-.PHONY: build eval verify test oracle demo
+submission:       ## fill every text from the results, then make pictures and PDFs
+	$(PY) scripts/failures.py && $(PY) scripts/build_demo.py && $(PY) scripts/chart.py && $(PY) scripts/fill_submission.py
+	$(PY) scripts/make_pdfs.py snapshots && $(PY) scripts/make_pdfs.py pdfs
+
+package:          ## zips for upload, with a check for tokens
+	$(PY) scripts/package.py
+
+.PHONY: build eval verify test oracle demo submission package

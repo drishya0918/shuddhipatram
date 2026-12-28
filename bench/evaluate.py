@@ -68,7 +68,7 @@ def run_page(t, image, readers, prompts, models, s, ablation=None):
     def again(kind, row, col, count): return None if opt.get("looks") is False or (opt.get("blind") is False and kind in looks.BLIND) else look(kind, row, col, count)
     use = {**s, "lam": opt.get("lam", s["lam"])}; r = pipeline.run(a["text"], [learn([])] * 5 if opt.get("flat") else models, use, again)
     if opt.get("blind") is False:                                 # without blind looks a suspected mistake cannot be confirmed; judge it on the flag margin alone
-        score = [r.decoded.margin[k] if r.decoded.printed[k] == r.decoded.expected[k] or r.decoded.flag_margin[k] >= s["flag_cut"] else 0. for k in range(len(first))]
+        tied = {k for e in page.equations for k, _ in e.terms}; score = [r.decoded.margin[k] if k in tied and (r.decoded.printed[k] == r.decoded.expected[k] or r.decoded.flag_margin[k] >= s["flag_cut"]) else 0. for k in range(len(first))]
     else: score = [our_score(r, k, use) for k in range(len(first))]
     if r.decoded: put(OURS, r.decoded.printed, score, r.decoded.expected)
     if ablation is not None: return out, r
@@ -141,7 +141,7 @@ def tune(folder="data/s1/dev", cache="cache/patram", out=FROZEN):
         except CacheMiss: continue
         read += 1; pairs[0] += [(str(t["printed"][i][j]), d) for i, r in enumerate(phase0.align(t, parse_table(text))) for j, (k, d) in enumerate(r) if k == "number"]
         for k, q in look_pairs(t, raw, near).items(): pairs[k] += q
-    models = [learn(pairs[k]) for k in range(5)]; rows = collect(folder, cache, models, s, prompts); pages = [(t, o) for t, o, _ in rows if o]; cuts = {n: choose(pages, n) for n in (ONCE, SURE, TOLD, VOTE, FIX, VOTEFIX, OURS)}
+    models = [learn(pairs[k]) for k in range(5)]; rows = collect(folder, cache, models, s, prompts); pages = [(t, o) for t, o, _ in rows if o]; cuts = {n: choose(pages, n) for n in (ONCE, SURE, VOTE, FIX, VOTEFIX, OURS)}; cuts[TOLD] = 1.     # it says itself when to abstain, so there is no cutoff to choose
     stats = {looks.NAMES[k]: dict(read=len(q), right=sum(a == b for a, b in q) / len(q) if q else None, blank=sum(b is None for _, b in q)) for k, q in pairs.items()}
     frozen = dict(note="Chosen on dev pages only. JSON is valid YAML.", dev_pages=read, settings={**s, "margin_cut": max(cuts[OURS], .01)}, cuts=cuts, models=models, looks_on_dev=stats, dev={n: measure(pages, n, cuts[n])[0] for n in cuts}); Path(out).write_text(json.dumps(frozen, indent=1)); return frozen
 

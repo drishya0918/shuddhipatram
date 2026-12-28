@@ -56,7 +56,7 @@ To run Patram again you need two 16 GB GPUs or one 24 GB GPU and access to `bhar
 
 ## What we planned and did not do
 
-The sealed test on printed errata pages, photographed pages, linking totals across a book, and teaching Patram from its own proven repairs. Our first set of dev pages failed our own gate: only {{gate_fit}} of Patram's mistakes were one simple slip, against a goal of 80%, because the worst scans were unreadable. We then drew milder pages and tested again. [docs/LOG.md](docs/LOG.md) has every problem, including this one.
+The sealed test on printed errata pages, photographed pages, linking totals across a book, and teaching Patram from its own proven repairs. Our dev pages failed our own gate twice: {{gate_fit}} and then, on milder pages, {{gate_fit_2}} of Patram's mistakes were one simple slip, against a goal of 80%. We went on anyway and say so here. [docs/LOG.md](docs/LOG.md) has every problem, including this one.
 
 ## Credits
 
