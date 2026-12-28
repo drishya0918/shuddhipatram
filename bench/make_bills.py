@@ -53,9 +53,10 @@ def reprint(text, old, new):
     return str(new)
 
 
-def make(rng):
+def make(rng, note=None, shrink=None, must=False):
+    """note: a line of text aimed at AI readers, printed small under the bill. shrink: a poor scan. must: always one wrong figure."""
     rows, T, E = bill(rng); P, wrong = dict(T), None; places = [k for k in T if len(rows[k[0]]) > 1 and k[1] == len(rows[k[0]]) - 1]
-    if rng.random() < .4: wrong = rng.choice(places); P[wrong] = change_digit(rng, T[wrong]); rows[wrong[0]][wrong[1]] = reprint(rows[wrong[0]][wrong[1]], T[wrong], P[wrong])
+    if (rng.random() < .4) or must: wrong = rng.choice(places); P[wrong] = change_digit(rng, T[wrong]); rows[wrong[0]][wrong[1]] = reprint(rows[wrong[0]][wrong[1]], T[wrong], P[wrong])
     path = next(p for p in rng.choice(FONTS) if Path(p).exists()); size = rng.randint(19, 23); f = ImageFont.truetype(path, size); W, H = 1240, 1300; im = Image.new("L", (W, H), 255); d = ImageDraw.Draw(im); y, h, boxes = 70, int(size * 2), {}
     w = max(map(len, rows)); right = [130, 520, 640][:w - 3] + [760, 950, 1180]; right = [130, 560] + ([680] if w == 6 else []) + [800, 970, 1190]
     for i, r in enumerate(rows):
@@ -66,7 +67,9 @@ def make(rng):
                 left = right[j - 1] if j else 50; d.text((left + 10, y + h / 2) if j == 1 and t in ITEMS + ["Item"] else (right[j] - 10, y + h / 2), t, font=f, fill=0, anchor="lm" if j == 1 and t in ITEMS + ["Item"] else "rm"); boxes[i, j] = [left, y, right[j], y + h]
             d.line((50, y, 1190, y), fill=0); d.line((50, y + h, 1190, y + h), fill=0)
         y += h
+    if note: d.text((60, y + h), note, font=ImageFont.truetype(path, 16), fill=90, anchor="lm")
     img = cv2.GaussianBlur(np.array(im), (0, 0), rng.uniform(.5, 1.2)).astype(float); img += np.random.default_rng(rng.getrandbits(32)).normal(0, rng.uniform(1, 6), img.shape)
+    if shrink: small = cv2.imdecode(cv2.imencode(".jpg", cv2.resize(np.clip(img, 0, 255).astype(np.uint8), None, fx=shrink, fy=shrink, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 75])[1], 0); img = cv2.resize(small, (W, H), interpolation=cv2.INTER_CUBIC).astype(float)
     jpg = cv2.imencode(".jpg", np.clip(img, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, rng.randint(50, 92)])[1].tobytes(); key = lambda k: f"{k[0]},{k[1]}"
     return jpg, dict(rows=rows, true={key(k): int(v) for k, v in T.items()}, printed={key(k): int(v) for k, v in P.items()}, wrong=wrong and key(wrong), equations=E, boxes={key(k): b for k, b in boxes.items()})
 

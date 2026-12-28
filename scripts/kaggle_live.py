@@ -26,6 +26,10 @@ while time.time() - start < 12 * 3600:
                 if a["key"] in seen or a["key"] != answer_key(a["image_sha256"], a["prompt"], a["settings"]): continue
                 seen.add(a["key"]); a["logprobs"] = None; a["logprobs_note"] = "from the live log"; f = Path("cache/patram") / a["key"][:2] / f"{a['key']}.json"
                 if not f.exists(): f.parent.mkdir(parents=True, exist_ok=True); f.write_text(json.dumps(a, ensure_ascii=False), encoding="utf-8")
+            elif line.startswith("IDX "):                       # which crop is where, for drawn bills
+                try: new = json.loads(line[4:])
+                except ValueError: continue
+                f = Path("cache/bill_crops.json"); old = json.loads(f.read_text()) if f.exists() else {}; f.write_text(json.dumps({**old, **new}))
             elif line.startswith(("page ", "decoder", "model", "finished", "time is")) or "Error" in line:
                 if line not in seen: seen.add(line); print(time.strftime("%H:%M:%S"), line[:250], flush=True)
         p.wait()

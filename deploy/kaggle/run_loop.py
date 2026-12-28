@@ -19,22 +19,25 @@ class SessionReader:
 def session(m, images, out, ask, clock=time.time):
     """m: the manifest. images: name -> bytes. Works through the pages in order and stops cleanly when time is up."""
     from bench.synthetic_looks import Looker
+    try: from bench.bill_looks import BillLooker
+    except ImportError: BillLooker = None
     from shuddhi import looks, pipeline
     from shuddhi.patram import answer_key
-    out.mkdir(parents=True, exist_ok=True); start, problems = clock(), []; left = lambda: m["stop_after"] - (clock() - start)
+    out.mkdir(parents=True, exist_ok=True); start, problems, places = clock(), [], {}; left = lambda: m["stop_after"] - (clock() - start)
     for n, p in enumerate(m["pages"]):
         if left() < 0: problems.append(f"time is up before page {n}"); break
         try:
-            show = p["set"] == "dev"; whole = SessionReader(ask, m["page_settings"], out, answer_key, show); near = SessionReader(ask, m["crop_settings"], out, answer_key, show); t0 = clock()
-            image = images(p["image"]); text = whole.read(image, m["prompt"])["text"]; look = Looker(p["boxes"], image, text, near); blind = set()
+            show = p["set"] in m.get("show", ["dev"]); whole = SessionReader(ask, m["page_settings"], out, answer_key, show); near = SessionReader(ask, m["crop_settings"], out, answer_key, show); t0 = clock()
+            image = images(p["image"]); text = whole.read(image, m["prompt"])["text"]; index = {}; look = BillLooker(p["layout"], image, text, near, index) if "layout" in p else Looker(p["boxes"], image, text, near); blind = set()
             def again(kind, row, col, count):
                 if kind in looks.BLIND:
                     if (row, col) not in blind and len(blind) >= m["blind_limit"]: return None
                     blind.add((row, col))
                 return look(kind, row, col, count)
             pipeline.run(text, m["models"], m["settings"], again)
-            for i in range(len(p["boxes"])): near.read(*look.crop(looks.ROW, i, 0))              # every row and column, for the voting baselines
-            for j in range(len(p["boxes"][0])): near.read(*look.crop(looks.COLUMN, 0, j))
+            if "layout" in p: places[p["image"].split(".")[0]] = index; (out.parent / "bill_crops.json").write_text(json.dumps(places)); print("IDX " + json.dumps({p["image"].split(".")[0]: index}), flush=True)
+            for i in range(len(p.get("boxes", []))): near.read(*look.crop(looks.ROW, i, 0))              # every row and column, for the voting baselines
+            for j in range(len(p["boxes"][0]) if "boxes" in p else 0): near.read(*look.crop(looks.COLUMN, 0, j))
             print(f"page {n} {p['set']} {p['image'][:8]}: {near.n} extra looks, {len(blind)} numbers seen alone, {clock() - t0:.0f} s, {left():.0f} s left", flush=True)
         except Exception as e: problems.append(f"page {n}: {type(e).__name__}: {e}"[:300]); print(problems[-1]); traceback.print_exc()
     for p in m["pages"]:                                          # baseline: Patram told to abstain
@@ -66,7 +69,7 @@ def loop_main():
         if f.is_file(): shutil.copyfile(f, Path(WEIGHTS, f.name)) if Path(WEIGHTS).exists() else (Path(WEIGHTS).mkdir(), shutil.copyfile(f, Path(WEIGHTS, f.name)))
     print(f"model copied to this machine in {time.time() - t:.0f} s", flush=True); faulthandler.dump_traceback_later(240, repeat=False, file=sys.__stderr__)
     ask = make_loader({})(m["page_settings"]); faulthandler.cancel_dump_traceback_later(); print("model loaded", flush=True); pages = zipfile.ZipFile(folder / "images.bin"); problems = session(m, pages.read, OUT, ask)
-    try: receipts(m, OUT, ask, m["receipts"])
+    try: m["receipts"] and receipts(m, OUT, ask, m["receipts"])
     except Exception as e: problems.append(f"receipts: {type(e).__name__}: {e}"[:300]); traceback.print_exc()
     Path("/kaggle/working/run_info.json").write_text(json.dumps(dict(torch=torch.__version__, problems=problems, seconds=round(time.time() - start)), indent=1)); print("finished", len(list(OUT.glob("*.json"))), "answers;", problems)
 
