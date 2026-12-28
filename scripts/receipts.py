@@ -1,6 +1,6 @@
 """Scores the public CORD receipts (CC BY 4.0): one reading each, NO second look, because we do not find number positions on real photos.
-A number counts as right if the same digits appear among the words people labelled on that receipt. Out: results/receipts.json.
-Usage: python scripts/receipts.py [folder]"""
+Counts numbers of three or more digits in Patram's text, wherever they stand, against the words people labelled on that receipt, and how
+many of them our own sums could prove. Out: results/receipts.json. Usage: python scripts/receipts.py [folder]"""
 import collections, json, re, sys
 from pathlib import Path
 sys.path[:0] = [".", "src"]
@@ -8,22 +8,22 @@ from bench import evaluate as ev
 from shuddhi import pipeline
 from shuddhi.patram import CacheMiss, Patram
 
-plain = lambda s: re.sub(r"\D", "", re.sub(r"[.,]00$", "", s.strip()))
+
+def numbers(text):
+    """Digits of every number of three or more digits. Receipts here use both 25,000 and 25.000 for the same amount."""
+    out = (re.sub(r"\D", "", re.sub(r"[.,]00$", "", x)) for x in re.findall(r"(?<![\w.,])\d[\d.,]*\d(?!\w)", text)); return collections.Counter(d for d in out if len(d) >= 3)
 
 
 def main(folder="data/real/cord", out="results/receipts.json", cache="cache/patram"):
-    f = json.loads(ev.FROZEN.read_text()); prompts = ev.load_prompts(); whole = Patram(offline=True, cache=cache, settings=json.loads(Path("configs/reader.json").read_text())); rows = []; read = good = proved = bad = withsums = 0
+    f = json.loads(ev.FROZEN.read_text()); prompts = ev.load_prompts(); whole = Patram(offline=True, cache=cache, settings=json.loads(Path("configs/reader.json").read_text())); rows = []
     for t in json.loads((Path(folder) / "truth.json").read_text(encoding="utf-8")):
         try: a = whole.read((Path(folder) / t["file"]).read_bytes(), prompts["page_parse_markdown"])
         except CacheMiss: continue
-        words = {plain(w["text"]) for l in t["truth"]["valid_line"] for w in l["words"]} - {""}; r = pipeline.run(a["text"], f["models"], f["settings"]); n = ok = p = x = 0
-        for k, c in enumerate(r.page.cells):
-            if c.digits is None or c.words or len(plain(c.text)) < 3: continue
-            hit = plain(c.text) in words; n += 1; ok += hit
-            if r.verdicts[k][0] in ("accept", "repaired"): p += 1; x += str(r.decoded.printed[k]) not in words and not (r.verdicts[k][0] == "accept" and hit)
-        rows.append(dict(file=t["file"], numbers=n, in_labels=ok, proved=p, proved_not_in_labels=x)); read += n; good += ok; proved += p; bad += x; withsums += p > 0
-    s = f"On {len(rows)} public CORD receipts (photos, one reading each, no second look), Patram returned {read} numbers of three or more digits and {good} of them match the dataset's labels. The receipt's own sums could prove {proved} numbers, on {withsums} receipts; {bad} of those {proved} are not in the labels." if rows else None
-    Path(out).write_text(json.dumps(dict(source="naver-clova-ix/cord-v2, first test receipts, CC BY 4.0", receipts=len(rows), numbers=read, in_labels=good, proved=proved, proved_not_in_labels=bad, receipts_with_proof=withsums, per_receipt=rows, sentence=s), indent=1), encoding="utf-8"); return s
+        label = sum((numbers(" ".join(w["text"] for w in l["words"])) for l in t["truth"]["valid_line"]), collections.Counter()); got = numbers(a["text"]); r = pipeline.run(a["text"], f["models"], f["settings"])
+        rows.append(dict(file=t["file"], labelled=label.total(), read=got.total(), match=(label & got).total(), proved=sum(v in ("accept", "repaired") for v, _ in r.verdicts)))
+    s = {k: sum(r[k] for r in rows) for k in ("labelled", "read", "match", "proved")}
+    text = f"We also ran {len(rows)} public CORD receipt photos, with one reading each. Patram found {s['match']} of the {s['labelled']} labelled numbers of three or more digits. Our sums proved {'none' if not s['proved'] else s['proved']} of them: Patram writes most of these receipts as plain lines, and we only look for sums in tables."
+    Path(out).write_text(json.dumps(dict(source="naver-clova-ix/cord-v2, first test receipts, CC BY 4.0", receipts=len(rows), **s, per_receipt=rows, sentence=text), indent=1), encoding="utf-8"); return text
 
 
 if __name__ == "__main__": print(main(*sys.argv[1:2]))

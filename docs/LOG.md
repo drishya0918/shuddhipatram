@@ -91,3 +91,9 @@ Patram 1.5 in fp16, Markdown prompt, 30 poor-scan dev pages (`results/phase0_pag
 ### Settings frozen
 
 `configs/frozen.yaml` was chosen on the 24 dev pages and committed before any test page was scored. Found and fixed on dev, before freezing: the "no blind looks" ablation accepted numbers that are in no total, which our own rule never does; "Patram told to abstain" was given an impossible cutoff, because it was only run on the test pages and decides for itself when to abstain.
+
+### Public receipts (CORD, first 25 of the test split)
+
+- Patram reads them well: 142 of 159 labelled numbers of three or more digits, one reading each.
+- **Our sums proved none.** Patram writes most receipts as plain lines ("TOTAL 91000"), and our finder only looks inside tables. Not fixed, because settings and code for scoring were already frozen; it is listed as a limit.
+- The first version of this scorer looked only at table cells and reported 21 numbers. That measured our parser, not Patram, so it was replaced before being quoted anywhere.

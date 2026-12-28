@@ -1,0 +1,186 @@
+{
+ "source": "naver-clova-ix/cord-v2, first test receipts, CC BY 4.0",
+ "receipts": 25,
+ "labelled": 159,
+ "read": 144,
+ "match": 142,
+ "proved": 0,
+ "per_receipt": [
+  {
+   "file": "000.png",
+   "labelled": 8,
+   "read": 8,
+   "match": 8,
+   "proved": 0
+  },
+  {
+   "file": "001.png",
+   "labelled": 5,
+   "read": 5,
+   "match": 5,
+   "proved": 0
+  },
+  {
+   "file": "002.png",
+   "labelled": 6,
+   "read": 7,
+   "match": 6,
+   "proved": 0
+  },
+  {
+   "file": "003.png",
+   "labelled": 5,
+   "read": 5,
+   "match": 5,
+   "proved": 0
+  },
+  {
+   "file": "004.png",
+   "labelled": 8,
+   "read": 8,
+   "match": 8,
+   "proved": 0
+  },
+  {
+   "file": "005.png",
+   "labelled": 5,
+   "read": 5,
+   "match": 5,
+   "proved": 0
+  },
+  {
+   "file": "006.png",
+   "labelled": 6,
+   "read": 6,
+   "match": 6,
+   "proved": 0
+  },
+  {
+   "file": "007.png",
+   "labelled": 6,
+   "read": 5,
+   "match": 5,
+   "proved": 0
+  },
+  {
+   "file": "008.png",
+   "labelled": 5,
+   "read": 5,
+   "match": 5,
+   "proved": 0
+  },
+  {
+   "file": "009.png",
+   "labelled": 5,
+   "read": 5,
+   "match": 5,
+   "proved": 0
+  },
+  {
+   "file": "010.png",
+   "labelled": 6,
+   "read": 6,
+   "match": 6,
+   "proved": 0
+  },
+  {
+   "file": "011.png",
+   "labelled": 3,
+   "read": 3,
+   "match": 3,
+   "proved": 0
+  },
+  {
+   "file": "012.png",
+   "labelled": 10,
+   "read": 10,
+   "match": 10,
+   "proved": 0
+  },
+  {
+   "file": "013.png",
+   "labelled": 10,
+   "read": 0,
+   "match": 0,
+   "proved": 0
+  },
+  {
+   "file": "014.png",
+   "labelled": 13,
+   "read": 13,
+   "match": 13,
+   "proved": 0
+  },
+  {
+   "file": "015.png",
+   "labelled": 5,
+   "read": 5,
+   "match": 5,
+   "proved": 0
+  },
+  {
+   "file": "016.png",
+   "labelled": 7,
+   "read": 7,
+   "match": 7,
+   "proved": 0
+  },
+  {
+   "file": "017.png",
+   "labelled": 7,
+   "read": 7,
+   "match": 7,
+   "proved": 0
+  },
+  {
+   "file": "018.png",
+   "labelled": 4,
+   "read": 4,
+   "match": 4,
+   "proved": 0
+  },
+  {
+   "file": "019.png",
+   "labelled": 5,
+   "read": 5,
+   "match": 5,
+   "proved": 0
+  },
+  {
+   "file": "020.png",
+   "labelled": 9,
+   "read": 9,
+   "match": 9,
+   "proved": 0
+  },
+  {
+   "file": "021.png",
+   "labelled": 7,
+   "read": 2,
+   "match": 2,
+   "proved": 0
+  },
+  {
+   "file": "022.png",
+   "labelled": 5,
+   "read": 5,
+   "match": 5,
+   "proved": 0
+  },
+  {
+   "file": "023.png",
+   "labelled": 5,
+   "read": 5,
+   "match": 5,
+   "proved": 0
+  },
+  {
+   "file": "024.png",
+   "labelled": 4,
+   "read": 4,
+   "match": 3,
+   "proved": 0
+  }
+ ],
+ "sentence": "We also ran 25 public CORD receipt photos, with one reading each. Patram found 142 of the 159 labelled numbers of three or more digits. Our sums proved none of them: Patram writes most of these receipts as plain lines, and we only look for sums in tables."
+}
