@@ -13,3 +13,4 @@ Pygments==2.21.1
 pytest==9.2.0
 requests==2.34.2
 urllib3==2.8.1
+pypdf==7.4.2

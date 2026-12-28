@@ -111,3 +111,12 @@ Commit `c24a3be` froze the settings; no code in `src`, `bench` or `cpp` and no s
 - **Worst news:** at an equal share accepted, Patram's own confidence makes fewer errors than our margin (0.2% against 0.7%). Its cutoff did not carry over from dev to test, but as a way of sorting numbers it is better. The decoder does not use it. Combining the two is the first thing to try next; it was not tried now, because that would be tuning on the test pages.
 - Blind looks and the learned mix-up costs did not clearly help.
 - Telling Patram to write [illegible] when unsure changed nothing: same number accepted, same number wrong.
+
+### After submission, 28 December, 9:35 PM onward
+
+The entry was submitted before this work. The user asked for the parts that had been left out.
+
+- **Done:** errata sheet and ten worst failures as PDFs; `make eval-live` (tested with a pretend server only, never with a real one).
+- **Position finder** (`src/shuddhi/locate.py`), image processing only. On S1 dev it boxes 1,636 of 1,636 numbers. First version: 85%; part of the gap was a real fault (header counted as a row), part was a scoring rule that punished empty space beside a number, which was changed. On strongly blurred practice pages it refuses or fails more often (76% of numbers boxed on `phase0/dev`, 30% on `phase0_poor/dev`). Given a wrong table shape it was fooled 69 of 96 times, so `second_look.py` makes Patram re-read the first and last line and drops all positions if they do not match.
+- **Queued on Kaggle, scoring committed before any answer arrived:** 20 bills with GST and words, 10 attack bills with clean twins (`bench/score_bills.py`), and 24 new table pages with no positions given (`bench/score_found.py`).
+- **Not started:** the sealed test itself. `scripts/seal.py` is ready; the books are not here yet.
