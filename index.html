@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuddhipatram: which numbers can you trust?</title>
+<style>
+:root{--ink:#1d2430;--soft:#5b6472;--line:#d9dde3;--paper:#fbfaf7;--ok:#1f7a4d;--fix:#1f5fa8;--look:#b26a00;--bad:#b3261e;--none:#6b7280}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
+header{padding:20px 24px 12px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:1.5rem}h2{font-size:1.05rem;margin:0 0 8px}p{margin:.3rem 0;max-width:75ch}
+.saved{display:inline-block;border:1px solid var(--ink);padding:1px 8px;font-size:.85rem;font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,3fr) minmax(300px,2fr);gap:20px;padding:16px 24px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:12px}}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}button{font:inherit;padding:6px 12px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--ink);font-weight:600}button:focus-visible,.n:focus-visible,input:focus-visible{outline:3px solid #7aa7e0;outline-offset:2px}
+#sheet{position:relative;border:1px solid var(--line);background:#fff}#sheet img{display:block;width:100%}
+.n{position:absolute;border:2px solid;background:transparent;padding:0;border-radius:2px}.accept{border-color:var(--ok)}.repaired{border-color:var(--fix);background:#1f5fa822}.paper{border-color:var(--bad);background:#b3261e22;border-width:3px}.review{border-color:var(--look);border-style:dashed;background:#b26a0018}.abstain{border-color:var(--none);border-style:dotted}
+.n[aria-current=true]{box-shadow:0 0 0 4px #1d243055}.key{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0;font-size:.92rem}.key span::before{content:"";display:inline-block;width:14px;height:12px;border:2px solid;margin-right:6px;vertical-align:-1px}
+.key .k-a::before{border-color:var(--ok)}.key .k-r::before{border-color:var(--fix);background:#1f5fa833}.key .k-p::before{border-color:var(--bad);background:#b3261e33}.key .k-v::before{border-color:var(--look);border-style:dashed}.key .k-n::before{border-color:var(--none);border-style:dotted}
+section{border-top:1px solid var(--line);padding:12px 0}section:first-child{border-top:0;padding-top:0}table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}td.d,th.d{text-align:right;font-variant-numeric:tabular-nums}
+canvas{display:block;max-width:100%;border:1px solid var(--line);background:#fff}.eq{font-variant-numeric:tabular-nums;padding:6px 0;overflow-wrap:anywhere}.eq b{text-decoration:underline}.soft{color:var(--soft)}input[type=range]{width:100%}
+</style>
+</head>
+<body>
+<header><h1>Shuddhipatram <span lang="sa">शुद्धिपत्रम्</span></h1>
+<p>Patram 1.5 reads the page. We check what has to add up, look again at doubtful numbers, and list the mistakes the paper itself contains.</p>
+<p><span class="saved">Saved run</span> These are real answers from Patram, stored earlier. Nothing is uploaded and no model runs in this page. The pages are drawn by us, with invented names.</p></header>
+<main>
+<div><nav id="pages" aria-label="Example pages"></nav><div id="sheet"></div>
+<div class="key"><span class="k-a">accepted</span><span class="k-r">repaired misread</span><span class="k-p">printed figure does not add up</span><span class="k-v">send for review</span><span class="k-n">cannot be read</span></div></div>
+<div><section><h2>This page</h2><p id="count" aria-live="polite"></p>
+<label for="cut">How sure must we be? <span id="cutv"></span></label><input id="cut" type="range" min="0" step="0.25"><p class="soft">Move right to accept fewer numbers and send more to a person.</p></section>
+<section id="one" aria-live="polite"><h2>One number</h2><p>Select any number on the page to see what Patram said each time and why we decided as we did.</p></section>
+<section><h2>Errata sheet</h2><div id="errata"></div><p><button id="csv">Download numbers (CSV)</button> <button id="proof">Download proof file (JSON)</button></p></section></div>
+</main>
+<script>
+const $=s=>document.querySelector(s),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let P=[],p,sel=null,cut=0,img;
+const show=(v,c)=>{if(v==null||v<0)return"unknown";let s=String(v),f="";if(c.decimals){s=s.padStart(3,"0");f="."+s.slice(-2);s=s.slice(0,-2)}if(s.length>3){let h=s.slice(0,-3).replace(/\B(?=(\d\d)+$)/g,",");s=h+","+s.slice(-3)}return s+f};
+// The slider only makes the rule stricter or looser on the safety margin. It never overrides a contradiction between looks.
+const now=x=>["accept","repaired","paper"].includes(x.open)&&x.basis==="arithmetic"?(x.margin>=cut?x.open:"review"):x.open;
+const words={accept:"Accepted",repaired:"Repaired misread",paper:"The printed figure does not add up",review:"Send for review",abstain:"Cannot be read"};
+function draw(){const s=$("#sheet");s.replaceChildren();img=new Image();img.alt="Page with numbers marked by verdict";img.src="data/"+p.image;s.append(img);
+ p.slips.forEach((x,k)=>{const b=p.boxes[k];if(!b)return;const e=el("button","n "+now(x));e.style.cssText=`left:${b[0]/p.width*100}%;top:${b[1]/p.height*100}%;width:${(b[2]-b[0])/p.width*100}%;height:${(b[3]-b[1])/p.height*100}%`;e.setAttribute("aria-label",`${show(x.printed,p.cells[k])}: ${words[now(x)]}`);if(k===sel)e.setAttribute("aria-current","true");e.onclick=()=>{sel=k;draw();one()};s.append(e)});
+ const c={};p.slips.forEach(x=>c[now(x)]=(c[now(x)]||0)+1);const ok=(c.accept||0)+(c.repaired||0)+(c.paper||0);$("#count").textContent=`${ok} of ${p.slips.length} numbers cleared automatically: ${c.accept||0} accepted, ${c.repaired||0} repaired, ${c.paper||0} do not add up. ${p.slips.length-ok} go to a person.`;
+ $("#cutv").textContent=`Safety margin at least ${cut.toFixed(2)}`;const d=$("#errata");d.replaceChildren();const bad=p.slips.map((x,k)=>[x,k]).filter(([x])=>now(x)==="paper");
+ if(!bad.length)d.append(el("p","soft","No printed figure on this page is shown to be wrong."));else{const t=el("table"),h=el("tr");["Line","Column","For (printed)","Read (adds up)"].forEach((x,i)=>h.append(el("th",i>1?"d":"",x)));t.append(h);bad.forEach(([x,k])=>{const r=el("tr"),c=p.cells[k];r.append(el("td","",c.line),el("td","",c.head),el("td","d",show(x.printed,c)),el("td","d",show(x.expected,c)));t.append(r)});d.append(t)}}
+function one(){const x=p.slips[sel],c=p.cells[sel],o=$("#one"),b=p.boxes[sel];o.replaceChildren(el("h2","",`${c.line}, ${c.head}: ${show(x.printed,c)}`),el("p","",words[now(x)]+(now(x)==="paper"?`. The other figures need ${show(x.expected,c)} here.`:"")+(x.basis==="looks agree"?". Not provable by arithmetic: it is in no total. Three separate looks agree.":".")));
+ if(b){const v=el("canvas"),w=b[2]-b[0],h=b[3]-b[1];v.width=w*3;v.height=h*3;const go=()=>v.getContext("2d").drawImage(img,b[0]*img.naturalWidth/p.width,b[1]*img.naturalHeight/p.height,w*img.naturalWidth/p.width,h*img.naturalHeight/p.height,0,0,v.width,v.height);img.complete&&img.naturalWidth?go():img.addEventListener("load",go);o.append(v)}
+ const t=el("table"),h=el("tr");h.append(el("th","","Look"),el("th","d","Patram read"));t.append(h);c.reads.forEach(r=>{const q=el("tr");q.append(el("td","",p.looks[r.look]),el("td","d",r.text==null?"no clear number":r.text));t.append(q)});o.append(t);
+ x.equations.forEach(i=>{const e=p.equations[i],d=el("div","eq"),T=e.terms;if(e.kind==="product")d.textContent=`${show(p.expected[T[0][0]],p.cells[T[0][0]])} × ${show(p.expected[T[1][0]],p.cells[T[1][0]])} = ${show(p.expected[T[2][0]],p.cells[T[2][0]])}`;else{const L=T.filter(a=>a[1]>0),R=T.filter(a=>a[1]<0),part=(A)=>A.forEach(([k,w],n)=>{if(n)d.append(" + ");const s=el(k===sel?"b":"span","",(Math.abs(w)>1?Math.abs(w)+" × ":"")+show(p.expected[k],p.cells[k]));d.append(s)});part(L);d.append(" = ");part(R);if(e.tolerance)d.append(" (rounded)")}o.append(d)});
+ o.append(el("p","soft",x.basis==="arithmetic"?`Safety margin ${x.margin.toFixed(2)}${x.margin>=p.settings.cap?" or more":""}: how much worse the next best explanation is. The cutoff chosen on practice pages was ${p.settings.margin_cut.toFixed(2)}.`:`Safety margin ${x.margin.toFixed(2)}.`))}
+function pick(i){p=P[i];sel=null;document.querySelectorAll("#pages button").forEach((b,j)=>b.setAttribute("aria-pressed",j===i));cut=p.settings.margin_cut;const r=$("#cut");r.max=p.settings.cap;r.value=cut;$("#one").replaceChildren(el("h2","","One number"),el("p","","Select any number on the page to see what Patram said each time and why we decided as we did."));draw()}
+const save=(n,t,m)=>{const a=el("a");a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)};
+$("#cut").oninput=e=>{cut=+e.target.value;draw();if(sel!=null)one()};
+$("#csv").onclick=()=>save(p.name+".csv","line,column,printed,adds_up_to,verdict\n"+p.slips.map((x,k)=>[p.cells[k].line,p.cells[k].head,show(x.printed,p.cells[k]),show(x.expected,p.cells[k]),now(x)].map(v=>`"${v}"`).join(",")).join("\n"),"text/csv");
+$("#proof").onclick=async()=>save(p.name+"_proof.json",await(await fetch("data/"+p.name+"_proof.json")).text(),"application/json");
+fetch("data/pages.json").then(r=>r.json()).then(d=>{P=d;P.forEach((q,i)=>{const b=el("button","",q.title);b.onclick=()=>pick(i);$("#pages").append(b)});pick(0)}).catch(()=>{$("#sheet").textContent="The saved pages could not be loaded. If you opened this file directly, run: python -m http.server --directory app"});
+</script>
+</body>
+</html>
