@@ -22,7 +22,7 @@ Every number gets one of: **accept**, **repaired** (accepted, with proof), **pri
 ## How it works
 
 1. **Read.** Patram parses the whole page.
-2. **Find.** We work out which numbers should add up: totals, subtotals, GST, quantity × rate, amounts in words. A pattern must hold on several lines, and is then applied to every line, including the ones where it fails.
+2. **Find.** We work out which numbers should add up: the totals of rows and columns. A pattern must hold on several lines, and is then applied to every line, including the ones where it fails.
 3. **Decode.** An exact search finds the printed numbers and the fewest paper mistakes that best explain everything Patram saw. Costs are whole numbers, so every machine gives the same answer.
 4. **Look again.** For doubtful numbers Patram re-reads the row, the column, and the number alone with nothing else visible.
 5. **Decide.** Each verdict carries a proof file. [`verify/check_proof.py`](verify/check_proof.py) checks it with none of our other code.
@@ -55,7 +55,7 @@ To run Patram again you need two 16 GB GPUs or one 24 GB GPU and access to `bhar
 - Two misreads that cancel out in the same line can be accepted.
 - If Patram loses a row, we do not know which number is which, so nothing on that page is looked at again.
 - When a page is too damaged for the search to prove its answer, every number on it goes to review.
-- The test pages contain only tables with row and column totals. The checks for GST, quantity × rate and amounts in words are built, but were tried only on pretend readings, never on Patram's.
+- Only tables with row and column totals have been tested. The code also contains checks for GST and amounts in words, but they are untested with Patram and we claim nothing for them.
 - Re-reading needs the position of each number. We know it for our own pages. We have **not** built this for real scans.
 {{failure_lines}}
 

@@ -4,7 +4,7 @@
 A clerk or auditor checking a scanned table has two worries. Did the software misread a number? Or is the paper itself wrong? Tools that only make totals agree mix the two up, and can hide a wrong total by reporting the right one.
 
 ## Approach
-A page is treated like a noisy signal. Row totals, column totals, GST and amounts in words are built-in checks. For each number we separate what is **printed** from what **should** be there, and search for the values that best explain every reading while all equations hold, with as few paper mistakes as possible.
+A page is treated like a noisy signal. Row totals and column totals are built-in checks. For each number we separate what is **printed** from what **should** be there, and search for the values that best explain every reading while all equations hold, with as few paper mistakes as possible.
 
 - **Looks.** Patram 1.5 reads the whole page. For doubtful numbers it reads the row, the column, and the number alone, twice, with nothing else visible.
 - **Error model.** How each look goes wrong is learned on dev pages: digit mix-ups, dropped digits, extra digits.
@@ -38,7 +38,7 @@ It copied {{silent_as_printed}} of {{silent_pages}} wrong totals exactly as prin
 - If Patram loses a row, nothing on that page is looked at again.
 - All table pages are drawn by us. Finding number positions on real scans is not built, so re-reading does not work there yet.
 - Our dev pages failed our own gate twice: {{gate_fit}} and then, on milder pages, {{gate_fit_2}} of mistakes were simple slips (goal 80%). We went on anyway.
-- The test pages contain only tables with row and column totals. The checks for GST, quantity × rate and amounts in words are built, but were tried only on pretend readings, never on Patram's.
+- Only tables with row and column totals have been tested. The code also contains checks for GST and amounts in words, but they are untested with Patram and we claim nothing for them.
 - Patram ran in fp16, not its own bf16 format.
 - Dropped for lack of time: the sealed errata test, photographed pages, live uploads, the hidden-instruction attack test, SROIE receipts, whole-book decoding, self-teaching. We did not run footcheck or ledgerfix-ocr.
 

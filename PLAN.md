@@ -1,3 +1,5 @@
+> **This is the plan written before the work, not a list of results.** Several parts were not done, including the sealed errata test, real photos, the attack test, whole-book decoding, self-teaching and live uploads. See README.md for what was done.
+
 # PLAN: Shuddhipatram
 
 **One line:** a machine that reads any document that has to add up, fixes its own misreadings, and writes the errata sheet for the paper itself.

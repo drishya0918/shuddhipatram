@@ -8,7 +8,7 @@ Track 3: Zero silent errors
 
 **The problem.** A clerk or auditor checking a scanned table has two worries. Did the software misread a number? Or is the paper itself wrong? Tools that only make totals agree mix the two up.
 
-**What we built.** Shuddhipatram (शुद्धिपत्रम्, "errata sheet") uses Patram 1.5 to read a page and then treats that page like a noisy signal. Row totals, column totals, GST and amounts in words are built-in checks. We search for the numbers that best explain everything Patram saw and everything that has to add up. When the answer is unsure, Patram looks again at only the doubtful numbers, with the neighbours hidden.
+**What we built.** Shuddhipatram (शुद्धिपत्रम्, "errata sheet") uses Patram 1.5 to read a page and then treats that page like a noisy signal. Row totals and column totals are built-in checks. We search for the numbers that best explain everything Patram saw and everything that has to add up. When the answer is unsure, Patram looks again at only the doubtful numbers, with the neighbours hidden.
 
 **What you get for each number.** Accept, repaired, send for review, abstain, or "the paper does not add up". Every decision carries a proof file that a separate small program can check.
 
@@ -18,7 +18,7 @@ Track 3: Zero silent errors
 
 **How Patram is used.** Full-page parsing to Markdown, re-reading a row, a column or one number alone, and its blanks as evidence that a number is unreadable. Patram does all the reading.
 
-**Where it fails.** At an equal share accepted (84.2%), Patram's own confidence was wrong on 0.2% and we were wrong on 0.7%, so its confidence sorts sure from unsure numbers better than our margin does. That cutoff could only be picked with the answers in hand. Numbers that belong to no total cannot be proved. Two misreads that cancel out cannot be seen. Re-reading works on our own pages; finding number positions on real scans is not built yet. The test pages contain only tables with row and column totals. The checks for GST, quantity × rate and amounts in words are built, but were tried only on pretend readings, never on Patram's. 13 accepted numbers were wrong, on 6 of 36 pages.
+**Where it fails.** At an equal share accepted (84.2%), Patram's own confidence was wrong on 0.2% and we were wrong on 0.7%, so its confidence sorts sure from unsure numbers better than our margin does. That cutoff could only be picked with the answers in hand. Numbers that belong to no total cannot be proved. Two misreads that cancel out cannot be seen. Re-reading works on our own pages; finding number positions on real scans is not built yet. Only tables with row and column totals have been tested. The code also contains checks for GST and amounts in words, but they are untested with Patram and we claim nothing for them. 13 accepted numbers were wrong, on 6 of 36 pages.
 
 **Who it is for.** Auditors, accounts offices, and researchers working with scanned public records.
 
