@@ -27,7 +27,7 @@ def test_job_and_loop_round_trip(tmp_path):
     fake = lambda settings: lambda image, prompt, m: dict(text=right[image], finish_reason="stop", logprobs=[], logprobs_note=None, seconds=1, served_model="FAKE", usage={})
     man = json.loads((base / "data/manifest.json").read_text()); assert worker.run_jobs(man, base / "data", tmp_path / "r/answers", fake) == []
     assert job.fetch(tmp_path / "r", tmp_path / "cache") == n
-    reader = Patram(offline=True, cache=tmp_path / "cache", settings=job.settings_for("float16", 512)); L = sl.Looker(t, jpg, text, reader); r = pipeline.run(text, MODELS, S, L)
+    reader = Patram(offline=True, cache=tmp_path / "cache", settings=job.settings_for("float16", 512)); L = sl.Looker(t["boxes"], jpg, text, reader); r = pipeline.run(text, MODELS, S, L)
     k = next(k for k, c in enumerate(r.page.cells) if c.digits == str(v + 1)); assert r.verdicts[k] == ("repaired", "arithmetic") and r.decoded.printed[k] == v
     pairs = sl.look_pairs(t, jpg, reader); assert all(a == b for q in pairs.values() for a, b in q) and all(len(pairs[k]) > 0 for k in range(1, 5))
 

@@ -15,11 +15,15 @@ sys.path[:0] = ["scripts"]
 
 
 class Looker:
-    """Turns 'look again at text row r, column c' into a crop of the drawn page, and asks the reader (or notes what is missing)."""
-    def __init__(self, truth, image, text, reader):
-        self.t, self.boxes, self.page, self.reader, self.missing = truth, truth["boxes"], looks.load(image), reader, []
-        table = parse_table(text); rows, cols = phase0.pair(truth, table); wide = [i for i, r in enumerate(eq.rows_of(text)) if len(r) > 1]
-        self.row = {wide[g]: i for i, g in rows.items() if g < len(wide)}; self.col = {c: j for j, c in cols.items()}
+    """Turns 'look again at text row r, column c' into a crop of the drawn page, and asks the reader (or notes what is missing).
+    It knows only WHERE the numbers are (the boxes), never what they are. If Patram's table does not have as many rows and columns
+    of numbers as there are boxes, we cannot tell which is which, and nothing is looked at again."""
+    def __init__(self, boxes, image, text, reader):
+        self.boxes, self.page, self.reader, self.missing = boxes, looks.load(image), reader, []
+        page = eq.find(eq.rows_of(text)); size = lambda r: sum(c.row == r for c in page.cells); need = max(1, len(boxes[0]) // 2)
+        rows = [r for r in sorted({c.row for c in page.cells}) if size(r) >= need]; inside = [c for c in page.cells if c.row in rows]
+        cols = [c for c in sorted({c.col for c in inside}) if sum(k.col == c for k in inside) >= len(rows) / 2]; fits = len(rows) == len(boxes) and len(cols) == len(boxes[0])
+        self.row = {r: i for i, r in enumerate(rows)} if fits else {}; self.col = {c: j for j, c in enumerate(cols)} if fits else {}
 
     def crop(self, look, i, j): return looks.crop(self.page, self.boxes, look, i, j), looks.PROMPTS[look]
 
@@ -57,7 +61,7 @@ def look_pairs(t, image, reader):
 
 def wanted(t, image, text, models, settings, rng, extra=4):
     """Crops for a dev page: every row and column, both blind looks at doubtful numbers, and at a few random ones."""
-    L = Looker(t, image, text, Patram(offline=True, cache="cache/none")); run(text, models, settings, L); nr, nc = len(t["printed"]), len(t["printed"][0])
+    L = Looker(t["boxes"], image, text, Patram(offline=True, cache="cache/none")); run(text, models, settings, L); nr, nc = len(t["printed"]), len(t["printed"][0])
     out = L.missing + [L.crop(looks.ROW, i, 0) for i in range(nr)] + [L.crop(looks.COLUMN, 0, j) for j in range(nc)]
     for i, j in rng.sample([(i, j) for i in range(nr) for j in range(nc)], extra): out += [L.crop(b, i, j) for b in looks.BLIND]
     return out

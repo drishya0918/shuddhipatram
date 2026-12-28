@@ -71,3 +71,6 @@ Patram 1.5 in fp16, Markdown prompt, 30 poor-scan dev pages (`results/phase0_pag
 - **Bad news:** on the poor scans Patram almost never says it cannot read a number.
 - **Markdown is about 5 times faster than HTML** here (42 against 205 seconds a page) with the same accuracy. Use Markdown.
 - The Kaggle login expired overnight. Kaggle's download command hands over files in pages; `scripts/kaggle_fetch.py` now fetches exactly what is missing.
+- **New pages for a second try at Gate 0:** `data/s1/dev` (24 pages) and `data/s1/test` (36 pages, not to be scored until settings are frozen), at six milder scan levels, 0.32 to 0.55. This change was made after Gate 0 failed, with the user's agreement, and must be stated in the write-up.
+- **Leak found and removed before any result was made with it:** the re-read code used the known answers to line up rows. It now uses only the positions of the boxes, and refuses to re-read if the row and column counts do not match.
+- **One Kaggle session now reads a page and looks again straight away** (`deploy/kaggle/run_loop.py`), to avoid a queue wait for each round. It uses the error model learned from the first Gate 0 dev pages, at levels 0.25 and up. It also reads 25 CORD receipts (public benchmark, CC BY 4.0) and a "write [illegible] if unsure" baseline on the test pages.
