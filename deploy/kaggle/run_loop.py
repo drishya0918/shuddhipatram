@@ -1,7 +1,7 @@
 # ---- One session that reads whole pages and looks again at the doubtful numbers straight away.
 # In: manifest.json, images.bin (pages), code.bin (our src/, bench/ and cpp/). It gets the POSITION of each number, never its value.
 # Out: every answer in answers/, in the usual format. Development answers are also printed, so they can be used before the run ends.
-import hashlib, traceback
+import faulthandler, hashlib, shutil, traceback
 
 
 class SessionReader:
@@ -61,8 +61,11 @@ def loop_main():
     subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "transformers==4.57.6", "accelerate", "einops"])
     import torch
     print([torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())], "torch", torch.__version__, flush=True); assert torch.cuda.device_count() >= 2
-    WEIGHTS = str(next(p.parent for p in Path("/kaggle/input").rglob("config.json") if "patram15" in p.read_text(errors="ignore"))); print("model", WEIGHTS, flush=True)
-    ask = make_loader({})(m["page_settings"]); pages = zipfile.ZipFile(folder / "images.bin"); problems = session(m, pages.read, OUT, ask)
+    stored = next(p.parent for p in Path("/kaggle/input").rglob("config.json") if "patram15" in p.read_text(errors="ignore")); WEIGHTS = "/tmp/patram"; t = time.time()
+    for f in sorted(stored.iterdir()):                            # loading straight from Kaggle's shared storage hung on 28 December
+        if f.is_file(): shutil.copyfile(f, Path(WEIGHTS, f.name)) if Path(WEIGHTS).exists() else (Path(WEIGHTS).mkdir(), shutil.copyfile(f, Path(WEIGHTS, f.name)))
+    print(f"model copied to this machine in {time.time() - t:.0f} s", flush=True); faulthandler.dump_traceback_later(240, repeat=False, file=sys.__stderr__)
+    ask = make_loader({})(m["page_settings"]); faulthandler.cancel_dump_traceback_later(); print("model loaded", flush=True); pages = zipfile.ZipFile(folder / "images.bin"); problems = session(m, pages.read, OUT, ask)
     try: receipts(m, OUT, ask, m["receipts"])
     except Exception as e: problems.append(f"receipts: {type(e).__name__}: {e}"[:300]); traceback.print_exc()
     Path("/kaggle/working/run_info.json").write_text(json.dumps(dict(torch=torch.__version__, problems=problems, seconds=round(time.time() - start)), indent=1)); print("finished", len(list(OUT.glob("*.json"))), "answers;", problems)
