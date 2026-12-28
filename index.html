@@ -54,7 +54,7 @@ const save=(n,t,m)=>{const a=el("a");a.href=URL.createObjectURL(new Blob([t],{ty
 $("#cut").oninput=e=>{cut=+e.target.value;draw();if(sel!=null)one()};
 $("#csv").onclick=()=>save(p.name+".csv","line,column,printed,adds_up_to,verdict\n"+p.slips.map((x,k)=>[p.cells[k].line,p.cells[k].head,show(x.printed,p.cells[k]),show(x.expected,p.cells[k]),now(x)].map(v=>`"${v}"`).join(",")).join("\n"),"text/csv");
 $("#proof").onclick=async()=>save(p.name+"_proof.json",await(await fetch("data/"+p.name+"_proof.json")).text(),"application/json");
-fetch("data/pages.json").then(r=>r.json()).then(d=>{P=d;P.forEach((q,i)=>{const b=el("button","",q.title);b.onclick=()=>pick(i);$("#pages").append(b)});const q=new URLSearchParams(location.search),i=+q.get("page")-1;pick(P[i]?i:0);let k=q.get("number");if(k==="paper"||k==="repaired")k=p.slips.findIndex(x=>now(x)===k);if(k!=null&&p.slips[k]){sel=+k;draw();one()}}).catch(()=>{$("#sheet").textContent="The saved pages could not be loaded. If you opened this file directly, run: python -m http.server --directory app"});
+fetch("data/pages.json").then(r=>r.json()).then(d=>{P=d;P.forEach((q,i)=>{const b=el("button","",q.title);b.onclick=()=>pick(i);$("#pages").append(b)});const q=new URLSearchParams(location.search),i=+q.get("page")-1;pick(P[i]?i:0);if(q.has("sure")){cut=Math.min(+q.get("sure")||0,p.settings.cap);$("#cut").value=cut;draw()}let k=q.get("number");if(k==="paper"||k==="repaired")k=p.slips.findIndex(x=>now(x)===k);if(k!=null&&p.slips[k]){sel=+k;draw();one()}}).catch(()=>{$("#sheet").textContent="The saved pages could not be loaded. If you opened this file directly, run: python -m http.server --directory app"});
 </script>
 </body>
 </html>
